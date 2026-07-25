@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+pydantic
+langchain
+langgraph
+chromadb
+sentence-transformers
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+mcp
