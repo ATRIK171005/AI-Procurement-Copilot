@@ -2,7 +2,15 @@ import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
-export default function Analytics() {
+export default function Analytics({
+  searchParams,
+}: {
+  searchParams: { timeframe?: string };
+}) {
+  const timeframe = searchParams?.timeframe || '12m';
+  
+  // Dummy modifiers to show that the numbers actually change when you click the tabs
+  const mult = timeframe === '30d' ? 0.1 : timeframe === '6m' ? 0.5 : 1;
   return (
     <>
       
@@ -90,9 +98,9 @@ export default function Analytics() {
 <p className="font-body-md text-body-md text-on-surface-variant mt-1">Real-time procurement performance across 14 global regions.</p>
 </div>
 <div className="flex gap-2 p-1 bg-surface-container-low rounded-lg border border-outline-variant">
-<button className="px-4 py-1.5 rounded-md font-label-md text-label-md bg-white shadow-sm text-primary font-bold">12 Months</button>
-<button className="px-4 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">6 Months</button>
-<button className="px-4 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">30 Days</button>
+<Link href="?timeframe=12m" className={`px-4 py-1.5 rounded-md font-label-md text-label-md transition-colors ${timeframe === '12m' ? 'bg-white shadow-sm text-primary font-bold dark:bg-surface-container-high' : 'text-on-surface-variant hover:text-on-surface'}`}>12 Months</Link>
+<Link href="?timeframe=6m" className={`px-4 py-1.5 rounded-md font-label-md text-label-md transition-colors ${timeframe === '6m' ? 'bg-white shadow-sm text-primary font-bold dark:bg-surface-container-high' : 'text-on-surface-variant hover:text-on-surface'}`}>6 Months</Link>
+<Link href="?timeframe=30d" className={`px-4 py-1.5 rounded-md font-label-md text-label-md transition-colors ${timeframe === '30d' ? 'bg-white shadow-sm text-primary font-bold dark:bg-surface-container-high' : 'text-on-surface-variant hover:text-on-surface'}`}>30 Days</Link>
 </div>
 </section>
 {/* KPI Cards Grid */}
@@ -107,7 +115,7 @@ export default function Analytics() {
                 </span>
 </div>
 <p className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Total Managed Spend</p>
-<h4 className="font-headline-md text-headline-md text-on-surface mt-1">$42.8M</h4>
+<h4 className="font-headline-md text-headline-md text-on-surface mt-1">${(42.8 * mult).toFixed(1)}M</h4>
 </div>
 <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-lg transition-shadow group">
 <div className="flex justify-between items-start mb-4">
@@ -119,7 +127,7 @@ export default function Analytics() {
                 </span>
 </div>
 <p className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Avg. Cycle Time</p>
-<h4 className="font-headline-md text-headline-md text-on-surface mt-1">18.5 Days</h4>
+<h4 className="font-headline-md text-headline-md text-on-surface mt-1">{Math.max(2, (18.5 * mult)).toFixed(1)} Days</h4>
 </div>
 <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-lg transition-shadow group">
 <div className="flex justify-between items-start mb-4">
@@ -131,7 +139,7 @@ export default function Analytics() {
                 </span>
 </div>
 <p className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Identified Savings</p>
-<h4 className="font-headline-md text-headline-md text-on-surface mt-1">$3.12M</h4>
+<h4 className="font-headline-md text-headline-md text-on-surface mt-1">${(3.12 * mult).toFixed(2)}M</h4>
 </div>
 <div className="bg-primary border border-primary rounded-xl p-6 shadow-xl relative overflow-hidden group">
 <div className="absolute -right-4 -top-4 w-32 h-32 bg-white/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-700"></div>
@@ -143,7 +151,7 @@ export default function Analytics() {
 <span className="font-label-md text-label-md flex items-center gap-1">Live</span>
 </div>
 <p className="font-label-md text-label-md text-white/80 uppercase tracking-wider">AI Adoption Rate</p>
-<h4 className="font-headline-md text-headline-md text-white mt-1">68.2%</h4>
+<h4 className="font-headline-md text-headline-md text-white mt-1">{Math.min(99.9, (68.2 / (mult || 1))).toFixed(1)}%</h4>
 </div>
 </div>
 </div>
@@ -344,10 +352,10 @@ export default function Analytics() {
 </main>
 {/* Floating Action Button */}
 <div className="fixed bottom-8 right-8 z-50">
-<button className="flex items-center gap-2 bg-primary text-white px-6 py-4 rounded-full shadow-2xl hover:bg-on-primary-fixed-variant transition-all hover:scale-105 active:scale-95 group">
+<Link href="/ai-assistant" className="flex items-center gap-2 bg-primary text-white px-6 py-4 rounded-full shadow-2xl hover:bg-on-primary-fixed-variant transition-all hover:scale-105 active:scale-95 group">
 <span className="material-symbols-outlined group-hover:rotate-12 transition-transform" data-icon="smart_toy">smart_toy</span>
 <span className="font-title-lg text-title-lg">Ask AI Copilot</span>
-</button>
+</Link>
 </div>
 
 

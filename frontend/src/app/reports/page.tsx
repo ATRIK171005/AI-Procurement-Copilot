@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import AdminActionButton from '@/components/AdminActionButton';
 
 export default function Reports() {
   return (
@@ -234,7 +235,7 @@ export default function Reports() {
 <label className="font-label-md text-label-md text-on-surface-variant mb-2 block">Export Format</label>
 <div className="flex gap-4">
 <label className="flex items-center gap-2 cursor-pointer group">
-<input checked="" className="text-primary focus:ring-primary h-4 w-4" name="format" type="radio"/>
+<input defaultChecked className="text-primary focus:ring-primary h-4 w-4" name="format" type="radio"/>
 <span className="text-body-md group-hover:text-primary">PDF</span>
 </label>
 <label className="flex items-center gap-2 cursor-pointer group">
@@ -254,15 +255,12 @@ export default function Reports() {
 <span className="text-body-md font-bold">AI Insights Enhancement</span>
 </div>
 <label className="relative inline-flex items-center cursor-pointer">
-<input checked="" className="sr-only peer" type="checkbox" value=""/>
+<input defaultChecked className="sr-only peer" type="checkbox" value=""/>
 <div className="w-11 h-6 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
 </label>
 </div>
-<button className="w-full bg-primary text-on-primary py-4 rounded-xl font-bold text-title-lg flex items-center justify-center gap-3 hover:bg-opacity-90 transition-all shadow-lg active:scale-95">
-<span className="material-symbols-outlined">rocket_launch</span>
-                                    Generate and Export
-                                </button>
-<p className="text-caption text-center text-on-surface-variant mt-3">Estimated processing time: <span className="font-bold">12 seconds</span></p>
+<AdminActionButton label="Generate and Export" icon="rocket_launch" successMessage="Report successfully generated and exported to PDF!" styleClass="w-full bg-primary text-on-primary py-4 rounded-xl font-bold text-title-lg justify-center hover:bg-opacity-90 transition-all shadow-lg active:scale-95" timeoutMs={3000} />
+<p className="text-caption text-center text-on-surface-variant mt-3">Estimated processing time: <span className="font-bold">3 seconds</span></p>
 </div>
 </div>
 </div>

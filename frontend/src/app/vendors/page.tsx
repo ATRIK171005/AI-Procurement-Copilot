@@ -1,8 +1,24 @@
 import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import OnboardVendorButton from '@/components/OnboardVendorButton';
+import ExportVendorsButton from '@/components/ExportVendorsButton';
+import AdminActionButton from '@/components/AdminActionButton';
 
-export default function Vendors() {
+async function getVendors() {
+  try {
+    const res = await fetch("http://127.0.0.1:8000/vendors/", { cache: 'no-store' });
+    if (!res.ok) return [];
+    return await res.json();
+  } catch (e) {
+    return [];
+  }
+}
+
+export default async function Vendors({ searchParams }: { searchParams: { q?: string } }) {
+  const allVendors = await getVendors();
+  const query = searchParams?.q?.toLowerCase() || "";
+  const vendors = allVendors.filter((v: any) => v.name?.toLowerCase().includes(query) || v.contact_email?.toLowerCase().includes(query));
   return (
     <>
       
@@ -64,10 +80,10 @@ export default function Vendors() {
 {/* Standardized Header from SCREEN_6 */}
 <header className="h-[64px] fixed top-0 right-0 w-[calc(100%-280px)] bg-surface/80 backdrop-blur-md border-b border-outline-variant flex justify-between items-center px-gutter z-40">
 <div className="flex items-center w-1/2">
-<div className="relative w-full max-w-md group">
+<form action="/vendors" method="GET" className="relative w-full max-w-md group">
 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-<input className="w-full bg-surface-container-low border-none rounded-lg pl-10 pr-4 py-2 text-body-md focus:ring-2 focus:ring-primary transition-all" placeholder="Search procurement data, vendors, or AI insights..." type="text"/>
-</div>
+<input name="q" defaultValue={searchParams?.q || ""} className="w-full bg-surface-container-low border-none rounded-lg pl-10 pr-4 py-2 text-body-md focus:ring-2 focus:ring-primary transition-all" placeholder="Search procurement data, vendors, or AI insights..." type="text"/>
+</form>
 </div>
 <div className="flex items-center space-x-4">
 <ThemeToggle />
@@ -96,23 +112,18 @@ export default function Vendors() {
 <p className="font-body-md text-body-md text-on-surface-variant mt-1">Direct oversight of tier-1 global logistics partners and service providers.</p>
 </div>
 <div className="flex items-center gap-3">
-<button className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-primary/90 transition-all shadow-sm">
-<span className="material-symbols-outlined">add</span>
-                    Onboard New Vendor
-                </button>
-<button className="p-2 border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors">
-<span className="material-symbols-outlined">download</span>
-</button>
+<OnboardVendorButton />
+<ExportVendorsButton />
 </div>
 </div>
 {/* Filter Bar */}
 <div className="mt-8 grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4 bg-surface-container-lowest rounded-xl border border-outline-variant">
 <div className="relative">
 <label className="block font-label-md text-label-md text-on-surface-variant mb-1 ml-1">Search Vendors</label>
-<div className="relative">
+<form action="/vendors" method="GET" className="relative">
 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
-<input className="w-full pl-10 pr-4 py-2 bg-surface rounded-lg border border-outline-variant text-body-md focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Name or ID..." type="text"/>
-</div>
+<input name="q" defaultValue={searchParams?.q || ""} className="w-full pl-10 pr-4 py-2 bg-surface rounded-lg border border-outline-variant text-body-md focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Name or ID..." type="text"/>
+</form>
 </div>
 <div>
 <label className="block font-label-md text-label-md text-on-surface-variant mb-1 ml-1">Country</label>
@@ -167,169 +178,76 @@ export default function Vendors() {
 </tr>
 </thead>
 <tbody className="divide-y divide-outline-variant">
-{/* Row 1 */}
-<tr className="vendor-row transition-colors cursor-pointer">
-<td className="px-gutter py-4">
-<div className="flex items-center gap-3">
-<div className="w-10 h-10 rounded-lg bg-surface border border-outline-variant flex items-center justify-center p-1.5">
-<div className="w-full h-full bg-cover bg-center" ></div>
-</div>
-<div>
-<p className="font-body-lg text-body-lg font-bold text-on-surface">Maersk Logistics</p>
-<p className="font-caption text-caption text-on-surface-variant">VN-9428-DNK</p>
-</div>
-</div>
-</td>
-<td className="px-gutter py-4">
-<div className="flex items-center gap-2">
-<span className="material-symbols-outlined text-on-surface-variant text-lg">location_on</span>
-<span className="font-body-md text-body-md">Denmark</span>
-</div>
-</td>
-<td className="px-gutter py-4">
-<span className="px-2 py-1 bg-surface-container-high rounded text-xs font-medium">Ocean Freight</span>
-</td>
-<td className="px-gutter py-4">
-<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">
-<span className="w-1.5 h-1.5 rounded-full bg-green-700"></span>
-                                Low Risk
-                            </span>
-</td>
-<td className="px-gutter py-4 text-primary">
-<div className="flex items-center gap-1">
-<span className="material-symbols-outlined text-sm" >star</span>
-<span className="font-bold text-body-md">4.8</span>
-</div>
-</td>
-<td className="px-gutter py-4 font-body-md text-on-surface-variant">Net 30</td>
-<td className="px-gutter py-4">
-<span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-fixed text-on-primary-fixed-variant">Active</span>
-</td>
-<td className="px-gutter py-4 text-right">
-<div className="flex items-center justify-end gap-1">
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors" title="View Details">
-<span className="material-symbols-outlined">visibility</span>
-</button>
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors" title="Edit Vendor">
-<span className="material-symbols-outlined">edit</span>
-</button>
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors" title="Chat with Contact">
-<span className="material-symbols-outlined">chat</span>
-</button>
-</div>
-</td>
-</tr>
-{/* Row 2 */}
-<tr className="vendor-row transition-colors cursor-pointer">
-<td className="px-gutter py-4">
-<div className="flex items-center gap-3">
-<div className="w-10 h-10 rounded-lg bg-surface border border-outline-variant flex items-center justify-center p-1.5">
-<div className="w-full h-full bg-cover bg-center" ></div>
-</div>
-<div>
-<p className="font-body-lg text-body-lg font-bold text-on-surface">DHL Global</p>
-<p className="font-caption text-caption text-on-surface-variant">VN-2210-DEU</p>
-</div>
-</div>
-</td>
-<td className="px-gutter py-4">
-<div className="flex items-center gap-2">
-<span className="material-symbols-outlined text-on-surface-variant text-lg">location_on</span>
-<span className="font-body-md text-body-md">Germany</span>
-</div>
-</td>
-<td className="px-gutter py-4">
-<span className="px-2 py-1 bg-surface-container-high rounded text-xs font-medium">Air Freight</span>
-</td>
-<td className="px-gutter py-4">
-<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">
-<span className="w-1.5 h-1.5 rounded-full bg-green-700"></span>
-                                Low Risk
-                            </span>
-</td>
-<td className="px-gutter py-4 text-primary">
-<div className="flex items-center gap-1">
-<span className="material-symbols-outlined text-sm" >star</span>
-<span className="font-bold text-body-md">4.7</span>
-</div>
-</td>
-<td className="px-gutter py-4 font-body-md text-on-surface-variant">Net 45</td>
-<td className="px-gutter py-4">
-<span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-fixed text-on-primary-fixed-variant">Active</span>
-</td>
-<td className="px-gutter py-4 text-right">
-<div className="flex items-center justify-end gap-1">
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors">
-<span className="material-symbols-outlined">visibility</span>
-</button>
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors">
-<span className="material-symbols-outlined">edit</span>
-</button>
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors">
-<span className="material-symbols-outlined">chat</span>
-</button>
-</div>
-</td>
-</tr>
-{/* Row 3 */}
-<tr className="vendor-row transition-colors cursor-pointer">
-<td className="px-gutter py-4">
-<div className="flex items-center gap-3">
-<div className="w-10 h-10 rounded-lg bg-surface border border-outline-variant flex items-center justify-center p-1.5">
-<div className="w-full h-full bg-cover bg-center" ></div>
-</div>
-<div>
-<p className="font-body-lg text-body-lg font-bold text-on-surface">Hapag-Lloyd</p>
-<p className="font-caption text-caption text-on-surface-variant">VN-5003-DEU</p>
-</div>
-</div>
-</td>
-<td className="px-gutter py-4">
-<div className="flex items-center gap-2">
-<span className="material-symbols-outlined text-on-surface-variant text-lg">location_on</span>
-<span className="font-body-md text-body-md">Germany</span>
-</div>
-</td>
-<td className="px-gutter py-4">
-<span className="px-2 py-1 bg-surface-container-high rounded text-xs font-medium">Logistics</span>
-</td>
-<td className="px-gutter py-4">
-<span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700">
-<span className="w-1.5 h-1.5 rounded-full bg-amber-700"></span>
-                                Medium Risk
-                            </span>
-</td>
-<td className="px-gutter py-4 text-primary">
-<div className="flex items-center gap-1">
-<span className="material-symbols-outlined text-sm" >star</span>
-<span className="font-bold text-body-md">4.5</span>
-</div>
-</td>
-<td className="px-gutter py-4 font-body-md text-on-surface-variant">Net 30</td>
-<td className="px-gutter py-4">
-<span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-error-container text-on-error-container">Expired</span>
-</td>
-<td className="px-gutter py-4 text-right">
-<div className="flex items-center justify-end gap-1">
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors">
-<span className="material-symbols-outlined">visibility</span>
-</button>
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors">
-<span className="material-symbols-outlined">edit</span>
-</button>
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors">
-<span className="material-symbols-outlined">chat</span>
-</button>
-</div>
-</td>
-</tr>
+{vendors.length === 0 ? (
+    <tr>
+        <td colSpan={8} className="px-gutter py-8 text-center text-on-surface-variant">No vendors found. Please onboard a new vendor.</td>
+    </tr>
+) : (
+    vendors.map((vendor: any) => (
+        <tr key={vendor.id} className="vendor-row transition-colors cursor-pointer hover:bg-surface-container-low/50">
+        <td className="px-gutter py-4">
+        <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-lg bg-surface border border-outline-variant flex items-center justify-center p-1.5 text-primary">
+            <span className="material-symbols-outlined">business</span>
+        </div>
+        <div>
+        <p className="font-body-lg text-body-lg font-bold text-on-surface">{vendor.name}</p>
+        <p className="font-caption text-caption text-on-surface-variant">ID: VN-{1000 + vendor.id}</p>
+        </div>
+        </div>
+        </td>
+        <td className="px-gutter py-4">
+        <div className="flex items-center gap-2">
+        <span className="material-symbols-outlined text-on-surface-variant text-lg">mail</span>
+        <span className="font-body-md text-body-md">{vendor.contact_email || 'N/A'}</span>
+        </div>
+        </td>
+        <td className="px-gutter py-4">
+        <span className="px-2 py-1 bg-surface-container-high rounded text-xs font-medium">Logistics</span>
+        </td>
+        <td className="px-gutter py-4">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700">
+        <span className="w-1.5 h-1.5 rounded-full bg-green-700"></span>
+                                        Low Risk
+                                    </span>
+        </td>
+        <td className="px-gutter py-4 text-primary">
+        <div className="flex items-center gap-1">
+        <span className="material-symbols-outlined text-sm" >star</span>
+        <span className="font-bold text-body-md">4.8</span>
+        </div>
+        </td>
+        <td className="px-gutter py-4 font-body-md text-on-surface-variant">{vendor.payment_terms || 'Net 30'}</td>
+        <td className="px-gutter py-4">
+            {vendor.is_active ? (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-fixed text-on-primary-fixed-variant">Active</span>
+            ) : (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-error-container text-on-error-container">Inactive</span>
+            )}
+        </td>
+        <td className="px-gutter py-4 text-right">
+        <div className="flex items-center justify-end gap-1">
+        <button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors" title="View Details">
+        <span className="material-symbols-outlined">visibility</span>
+        </button>
+        <button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors" title="Edit Vendor">
+        <span className="material-symbols-outlined">edit</span>
+        </button>
+        <button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-colors" title="Chat with Contact">
+        <span className="material-symbols-outlined">chat</span>
+        </button>
+        </div>
+        </td>
+        </tr>
+    ))
+)}
 </tbody>
 </table>
 </div>
 {/* Pagination Footer */}
 <div className="px-gutter py-4 flex items-center justify-between bg-surface-container-low border-t border-outline-variant">
 <div className="font-body-md text-body-md text-on-surface-variant">
-                Showing <span className="font-bold text-on-surface">1 - 4</span> of <span className="font-bold text-on-surface">128</span> vendors
+                Showing <span className="font-bold text-on-surface">1 - {vendors.length}</span> of <span className="font-bold text-on-surface">{vendors.length}</span> vendors
             </div>
 <div className="flex items-center gap-1">
 <button className="p-2 rounded-lg border border-outline-variant hover:bg-surface transition-colors disabled:opacity-40" disabled>
@@ -373,9 +291,9 @@ export default function Vendors() {
 <p className="text-secondary-fixed-dim text-body-md leading-relaxed relative z-10">
                 "Detected potential disruption at Hamburg port. Recommend reviewing Hapag-Lloyd alternative routes for Q3 shipments."
             </p>
-<button className="mt-4 px-4 py-2 bg-on-secondary-fixed-variant text-primary-fixed font-label-md text-label-md rounded-lg hover:bg-on-secondary-fixed-variant/80 transition-colors relative z-10">
-                Run Analysis
-            </button>
+<div className="relative z-10 mt-4 max-w-fit">
+<AdminActionButton label="Run AI Risk Analysis" icon="psychology" successMessage="AI Risk Analysis completed! No severe anomalies detected." styleClass="px-4 py-2 bg-on-secondary-fixed-variant text-primary-fixed font-label-md text-label-md rounded-lg hover:bg-on-secondary-fixed-variant/80 transition-colors" />
+</div>
 </div>
 <div className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant">
 <h3 className="font-title-lg text-title-lg text-on-surface mb-4">Risk Distribution</h3>
@@ -407,7 +325,15 @@ export default function Vendors() {
 </div>
 </section>
 </main>
-
+{/* AI Overlay FAB */}
+<div className="fixed bottom-8 right-8 z-50">
+<Link href="/ai-assistant" className="w-14 h-14 bg-[#0b1c30] dark:bg-[#071424] text-primary-fixed shadow-2xl rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group" id="ai-fab">
+<span className="material-symbols-outlined text-[28px]" data-icon="smart_toy" >smart_toy</span>
+<div className="absolute right-16 bg-[#0b1c30] dark:bg-[#071424] text-white px-4 py-2 rounded-lg text-label-md font-label-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+            Ask Copilot
+        </div>
+</Link>
+</div>
 
     </>
   );

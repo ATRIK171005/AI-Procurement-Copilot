@@ -1,10 +1,13 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function Dashboard() {
+  const [spendMult, setSpendMult] = useState(1);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showSensors, setShowSensors] = useState(false);
   return (
     <>
       
@@ -72,13 +75,34 @@ export default function Dashboard() {
 </div>
 </div>
 <div className="flex items-center space-x-4">
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<div className="relative">
+<button onClick={() => setShowSensors(!showSensors)} className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
 <span className="material-symbols-outlined" data-icon="sensors">sensors</span>
 </button>
-<button className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors relative">
+{showSensors && (
+  <div className="absolute right-0 mt-2 w-64 bg-surface border border-outline-variant rounded-xl shadow-xl z-50 p-4">
+    <h4 className="text-label-md font-bold mb-2 text-on-surface">System Status</h4>
+    <div className="text-body-md text-success flex items-center gap-2 text-[#00875A]">
+      <span className="material-symbols-outlined text-sm">check_circle</span> All systems operational
+    </div>
+  </div>
+)}
+</div>
+<div className="relative">
+<button onClick={() => setShowNotifications(!showNotifications)} className="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors relative">
 <span className="material-symbols-outlined" data-icon="notifications">notifications</span>
 <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface"></span>
 </button>
+{showNotifications && (
+  <div className="absolute right-0 mt-2 w-64 bg-surface border border-outline-variant rounded-xl shadow-xl z-50 p-4">
+    <h4 className="text-label-md font-bold mb-2 text-on-surface">Recent Alerts</h4>
+    <div className="space-y-2 text-body-sm text-on-surface-variant">
+      <div className="p-2 bg-surface-container-low rounded border border-outline-variant">Contract X expiring in 12 days</div>
+      <div className="p-2 bg-surface-container-low rounded border border-outline-variant">New vendor profile generated</div>
+    </div>
+  </div>
+)}
+</div>
 {/*  Theme Toggle  */}
 <ThemeToggle />
 <div className="h-8 w-px bg-outline-variant mx-2"></div>
@@ -152,40 +176,19 @@ export default function Dashboard() {
 <div className="lg:col-span-2 bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
 <div className="flex justify-between items-center mb-6">
 <h3 className="font-body-lg font-semibold text-on-surface">Procurement Spend Trend</h3>
-<select className="bg-surface-container-low border-none rounded-lg text-label-md py-1 px-3 text-on-surface">
-<option>Last 30 Days</option>
-<option>Last 6 Months</option>
+<select onChange={(e) => setSpendMult(parseFloat(e.target.value))} className="bg-surface-container-low border-none rounded-lg text-label-md py-1 px-3 text-on-surface cursor-pointer focus:ring-2 focus:ring-primary">
+<option value="1">Last 30 Days</option>
+<option value="0.7">Last 6 Months</option>
+<option value="0.4">All Time</option>
 </select>
 </div>
 <div className="h-[300px] flex items-end justify-between gap-4 px-2">
-<div className="w-full flex flex-col items-center group">
-<div className="w-full bg-secondary-container/40 rounded-t-sm chart-bar h-[65%] group-hover:bg-primary transition-colors"></div>
-<span className="mt-2 text-caption text-on-surface-variant">Mon</span>
-</div>
-<div className="w-full flex flex-col items-center group">
-<div className="w-full bg-secondary-container/40 rounded-t-sm chart-bar h-[45%] group-hover:bg-primary transition-colors"></div>
-<span className="mt-2 text-caption text-on-surface-variant">Tue</span>
-</div>
-<div className="w-full flex flex-col items-center group">
-<div className="w-full bg-secondary-container/40 rounded-t-sm chart-bar h-[85%] group-hover:bg-primary transition-colors"></div>
-<span className="mt-2 text-caption text-on-surface-variant">Wed</span>
-</div>
-<div className="w-full flex flex-col items-center group">
-<div className="w-full bg-secondary-container/40 rounded-t-sm chart-bar h-[55%] group-hover:bg-primary transition-colors"></div>
-<span className="mt-2 text-caption text-on-surface-variant">Thu</span>
-</div>
-<div className="w-full flex flex-col items-center group">
-<div className="w-full bg-secondary-container/40 rounded-t-sm chart-bar h-[95%] group-hover:bg-primary transition-colors"></div>
-<span className="mt-2 text-caption text-on-surface-variant">Fri</span>
-</div>
-<div className="w-full flex flex-col items-center group">
-<div className="w-full bg-secondary-container/40 rounded-t-sm chart-bar h-[30%] group-hover:bg-primary transition-colors"></div>
-<span className="mt-2 text-caption text-on-surface-variant">Sat</span>
-</div>
-<div className="w-full flex flex-col items-center group">
-<div className="w-full bg-secondary-container/40 rounded-t-sm chart-bar h-[20%] group-hover:bg-primary transition-colors"></div>
-<span className="mt-2 text-caption text-on-surface-variant">Sun</span>
-</div>
+{[65, 45, 85, 55, 95, 30, 20].map((val, i) => (
+  <div key={i} className="w-full flex flex-col items-center group">
+    <div className="w-full bg-secondary-container/40 rounded-t-sm chart-bar group-hover:bg-primary transition-all duration-500 ease-out" style={{ height: `${val * spendMult}%` }}></div>
+    <span className="mt-2 text-caption text-on-surface-variant">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</span>
+  </div>
+))}
 </div>
 </div>
 <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-6">
@@ -280,16 +283,16 @@ export default function Dashboard() {
 </div>
 {/*  AI Assistant FAB  */}
 <div className="fixed bottom-8 right-8 z-50">
-<button className="w-14 h-14 bg-primary text-on-primary shadow-2xl rounded-full flex items-center justify-center hover:scale-110 transition-transform active:scale-95" id="ai-fab">
+<Link href="/ai-assistant" className="w-14 h-14 bg-primary text-on-primary shadow-2xl rounded-full flex items-center justify-center hover:scale-110 transition-transform active:scale-95" id="ai-fab">
 <span className="material-symbols-outlined text-[28px]" style={{fontVariationSettings: '"FILL" 1'}}>smart_toy</span>
-</button>
+</Link>
 <div className="hidden absolute bottom-20 right-0 w-80 bg-surface-container-lowest border border-outline-variant shadow-2xl rounded-xl overflow-hidden flex flex-col" id="ai-chat">
 <div className="bg-[#0b1c30] dark:bg-[#071424] p-4 flex justify-between items-center border-b border-outline-variant">
 <div className="flex items-center gap-2">
 <span className="material-symbols-outlined text-primary-fixed text-sm">robot</span>
 <span className="text-on-primary font-bold text-label-md">AI Copilot</span>
 </div>
-<button className="text-on-primary/60 hover:text-white" onClick="document.getElementById('ai-chat').classList.add('hidden')">
+<button className="text-on-primary/60 hover:text-white" title="Close AI Chat">
 <span className="material-symbols-outlined text-xs">close</span>
 </button>
 </div>

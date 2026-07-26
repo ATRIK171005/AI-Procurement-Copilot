@@ -1,8 +1,32 @@
 import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import UploadContractButton from '@/components/UploadContractButton';
 
-export default function Contracts() {
+async function getContracts() {
+  try {
+    const res = await fetch("http://127.0.0.1:8000/contracts/", { cache: 'no-store' });
+    if (!res.ok) return [];
+    return await res.json();
+  } catch (e) {
+    return [];
+  }
+}
+
+export default async function Contracts({
+  searchParams,
+}: {
+  searchParams: { tab?: string };
+}) {
+  const tab = searchParams?.tab || 'all';
+  const allContracts = await getContracts();
+  
+  // Filter based on tab
+  const contracts = allContracts.filter((c: any) => {
+      if (tab === 'expiring') return c.end_date && new Date(c.end_date) < new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      if (tab === 'drafts') return c.status === 'Draft';
+      return true; // 'all'
+  });
   return (
     <>
       
@@ -104,217 +128,66 @@ export default function Contracts() {
 <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight">Contract Repository</h1>
 <p className="text-on-surface-variant font-body-md text-body-md mt-1">Manage, analyze, and track your global logistics MSAs and service agreements.</p>
 </div>
-<button className="flex items-center gap-2 bg-primary text-on-primary px-6 py-2.5 rounded-lg font-label-md hover:opacity-90 transition-opacity shadow-sm">
-<span className="material-symbols-outlined" data-icon="upload_file">upload_file</span>
-<span>Upload New Contract</span>
-</button>
+<UploadContractButton />
 </div>
 {/* Filter Tabs */}
 <div className="flex items-center gap-8 border-b border-outline-variant mb-8">
-<button className="pb-4 px-2 text-primary font-bold border-b-2 border-primary text-body-md font-body-md transition-colors">
-                All Contracts <span className="ml-1 px-2 py-0.5 bg-primary-container text-on-primary-container rounded-full text-caption">124</span>
-</button>
-<button className="pb-4 px-2 text-on-surface-variant hover:text-primary text-body-md font-body-md transition-colors">
-                Expiring Soon <span className="ml-1 px-2 py-0.5 bg-error-container text-on-error-container rounded-full text-caption">12</span>
-</button>
-<button className="pb-4 px-2 text-on-surface-variant hover:text-primary text-body-md font-body-md transition-colors">
-                Drafts <span className="ml-1 px-2 py-0.5 bg-surface-container-high text-on-surface-variant rounded-full text-caption">8</span>
-</button>
+<Link href="?tab=all" className={`pb-4 px-2 font-body-md transition-colors ${tab === 'all' ? 'text-primary font-bold border-b-2 border-primary' : 'text-on-surface-variant hover:text-primary'}`}>
+                All Contracts <span className="ml-1 px-2 py-0.5 bg-primary-container text-on-primary-container rounded-full text-caption">{allContracts.length}</span>
+</Link>
+<Link href="?tab=expiring" className={`pb-4 px-2 font-body-md transition-colors ${tab === 'expiring' ? 'text-primary font-bold border-b-2 border-primary' : 'text-on-surface-variant hover:text-primary'}`}>
+                Expiring Soon <span className="ml-1 px-2 py-0.5 bg-error-container text-on-error-container rounded-full text-caption">{allContracts.filter((c: any) => c.end_date && new Date(c.end_date) < new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)).length}</span>
+</Link>
+<Link href="?tab=drafts" className={`pb-4 px-2 font-body-md transition-colors ${tab === 'drafts' ? 'text-primary font-bold border-b-2 border-primary' : 'text-on-surface-variant hover:text-primary'}`}>
+                Drafts <span className="ml-1 px-2 py-0.5 bg-surface-container-high text-on-surface-variant rounded-full text-caption">{allContracts.filter((c: any) => c.status === 'Draft').length}</span>
+</Link>
 </div>
 {/* Grid Layout */}
 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-gutter">
-{/* Contract Card 1 */}
-<div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col hover:shadow-lg transition-shadow duration-300">
-<div className="flex justify-between items-start mb-4">
-<div className="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary">
-<span className="material-symbols-outlined" data-icon="local_shipping">local_shipping</span>
-</div>
-<span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-tertiary-container/20 text-tertiary-fixed-dim">Active</span>
-</div>
-<div className="mb-4">
-<h3 className="font-title-lg text-title-lg text-on-surface leading-tight">Maersk Global MSA 2024</h3>
-<p className="text-on-surface-variant text-caption font-caption mt-1">Vendor: A.P. Moller-Maersk</p>
-</div>
-<div className="space-y-3 mb-6">
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Type</span>
-<span className="font-medium">Global Freight MSA</span>
-</div>
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Expiry</span>
-<span className="font-medium">Dec 12, 2024</span>
-</div>
-</div>
-<div className="mt-auto pt-4 border-t border-outline-variant flex gap-3">
-<button className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary-container text-on-primary-container rounded-lg text-label-md font-label-md hover:bg-primary-container/80 transition-colors">
-<span className="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
-                        AI Summary
-                    </button>
-<button className="w-10 h-10 flex items-center justify-center border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" title="Analyze">
-<span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
-</button>
-</div>
-</div>
-{/* Contract Card 2 */}
-<div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col hover:shadow-lg transition-shadow duration-300 relative">
-<div className="flex justify-between items-start mb-4">
-<div className="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary">
-<span className="material-symbols-outlined" data-icon="warehouse">warehouse</span>
-</div>
-<span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-error-container text-error">Priority</span>
-</div>
-<div className="mb-4">
-<h3 className="font-title-lg text-title-lg text-on-surface leading-tight">DHL Warehousing - SE Asia</h3>
-<p className="text-on-surface-variant text-caption font-caption mt-1">Vendor: DHL Global Forwarding</p>
-</div>
-<div className="space-y-3 mb-6">
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Type</span>
-<span className="font-medium">Storage Agreement</span>
-</div>
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Expiry</span>
-<span className="font-medium text-error font-bold">Mar 15, 2024</span>
-</div>
-</div>
-<div className="mt-auto pt-4 border-t border-outline-variant flex gap-3">
-<button className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary-container text-on-primary-container rounded-lg text-label-md font-label-md hover:bg-primary-container/80 transition-colors">
-<span className="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
-                        AI Summary
-                    </button>
-<button className="w-10 h-10 flex items-center justify-center border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors">
-<span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
-</button>
-</div>
-</div>
-{/* Contract Card 3 */}
-<div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col hover:shadow-lg transition-shadow duration-300">
-<div className="flex justify-between items-start mb-4">
-<div className="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary">
-<span className="material-symbols-outlined" data-icon="flight">flight</span>
-</div>
-<span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-secondary-container text-on-secondary-container">Active</span>
-</div>
-<div className="mb-4">
-<h3 className="font-title-lg text-title-lg text-on-surface leading-tight">FedEx Express SLA</h3>
-<p className="text-on-surface-variant text-caption font-caption mt-1">Vendor: FedEx Corp</p>
-</div>
-<div className="space-y-3 mb-6">
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Type</span>
-<span className="font-medium">Air Freight SLA</span>
-</div>
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Expiry</span>
-<span className="font-medium">Aug 22, 2025</span>
-</div>
-</div>
-<div className="mt-auto pt-4 border-t border-outline-variant flex gap-3">
-<button className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary-container text-on-primary-container rounded-lg text-label-md font-label-md hover:bg-primary-container/80 transition-colors">
-<span className="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
-                        AI Summary
-                    </button>
-<button className="w-10 h-10 flex items-center justify-center border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors">
-<span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
-</button>
-</div>
-</div>
-{/* Contract Card 4 */}
-<div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col hover:shadow-lg transition-shadow duration-300">
-<div className="flex justify-between items-start mb-4">
-<div className="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary">
-<span className="material-symbols-outlined" data-icon="anchor">anchor</span>
-</div>
-<span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-tertiary-container/20 text-tertiary-fixed-dim">Active</span>
-</div>
-<div className="mb-4">
-<h3 className="font-title-lg text-title-lg text-on-surface leading-tight">MSC Port Services 2024</h3>
-<p className="text-on-surface-variant text-caption font-caption mt-1">Vendor: MSC Mediterranean Shipping</p>
-</div>
-<div className="space-y-3 mb-6">
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Type</span>
-<span className="font-medium">Port Handling Agreement</span>
-</div>
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Expiry</span>
-<span className="font-medium">Jan 30, 2025</span>
-</div>
-</div>
-<div className="mt-auto pt-4 border-t border-outline-variant flex gap-3">
-<button className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary-container text-on-primary-container rounded-lg text-label-md font-label-md hover:bg-primary-container/80 transition-colors">
-<span className="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
-                        AI Summary
-                    </button>
-<button className="w-10 h-10 flex items-center justify-center border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors">
-<span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
-</button>
-</div>
-</div>
-{/* Contract Card 5 */}
-<div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col hover:shadow-lg transition-shadow duration-300">
-<div className="flex justify-between items-start mb-4">
-<div className="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary">
-<span className="material-symbols-outlined" data-icon="gavel">gavel</span>
-</div>
-<span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-container-high text-on-surface-variant">Draft</span>
-</div>
-<div className="mb-4">
-<h3 className="font-title-lg text-title-lg text-on-surface leading-tight">UPS Supply Chain Master</h3>
-<p className="text-on-surface-variant text-caption font-caption mt-1">Vendor: UPS Supply Chain Solutions</p>
-</div>
-<div className="space-y-3 mb-6">
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Type</span>
-<span className="font-medium">Master Services</span>
-</div>
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Expiry</span>
-<span className="font-medium text-on-surface-variant italic">Not Set</span>
-</div>
-</div>
-<div className="mt-auto pt-4 border-t border-outline-variant flex gap-3">
-<button className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary-container text-on-primary-container rounded-lg text-label-md font-label-md hover:bg-primary-container/80 transition-colors">
-<span className="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
-                        AI Summary
-                    </button>
-<button className="w-10 h-10 flex items-center justify-center border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors">
-<span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
-</button>
-</div>
-</div>
-{/* Contract Card 6 */}
-<div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col hover:shadow-lg transition-shadow duration-300">
-<div className="flex justify-between items-start mb-4">
-<div className="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary">
-<span className="material-symbols-outlined" data-icon="inventory">inventory</span>
-</div>
-<span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-tertiary-container/20 text-tertiary-fixed-dim">Active</span>
-</div>
-<div className="mb-4">
-<h3 className="font-title-lg text-title-lg text-on-surface leading-tight">Kuehne+Nagel 3PL Contract</h3>
-<p className="text-on-surface-variant text-caption font-caption mt-1">Vendor: Kuehne+Nagel</p>
-</div>
-<div className="space-y-3 mb-6">
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Type</span>
-<span className="font-medium">3PL Logistics Service</span>
-</div>
-<div className="flex justify-between items-center text-body-md">
-<span className="text-on-surface-variant">Expiry</span>
-<span className="font-medium">Nov 05, 2026</span>
-</div>
-</div>
-<div className="mt-auto pt-4 border-t border-outline-variant flex gap-3">
-<button className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary-container text-on-primary-container rounded-lg text-label-md font-label-md hover:bg-primary-container/80 transition-colors">
-<span className="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
-                        AI Summary
-                    </button>
-<button className="w-10 h-10 flex items-center justify-center border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors">
-<span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
-</button>
-</div>
-</div>
+{contracts.length === 0 ? (
+    <div className="col-span-full py-12 text-center text-on-surface-variant">No contracts found. Please upload a new contract.</div>
+) : (
+    contracts.map((contract: any) => {
+        const isExpiring = contract.end_date && new Date(contract.end_date) < new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+        return (
+            <div key={contract.id} className="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col hover:shadow-lg transition-shadow duration-300">
+            <div className="flex justify-between items-start mb-4">
+            <div className="w-12 h-12 bg-surface-container-high rounded-lg flex items-center justify-center text-primary">
+            <span className="material-symbols-outlined" data-icon="description">description</span>
+            </div>
+            <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${isExpiring ? 'bg-error-container text-error' : 'bg-tertiary-container/20 text-tertiary-fixed-dim'}`}>
+                {isExpiring ? 'Expiring' : 'Active'}
+            </span>
+            </div>
+            <div className="mb-4">
+            <h3 className="font-title-lg text-title-lg text-on-surface leading-tight">{contract.title}</h3>
+            <p className="text-on-surface-variant text-caption font-caption mt-1">Vendor ID: {contract.vendor_id}</p>
+            </div>
+            <div className="space-y-3 mb-6">
+            <div className="flex justify-between items-center text-body-md">
+            <span className="text-on-surface-variant">Type</span>
+            <span className="font-medium">Master Agreement</span>
+            </div>
+            <div className="flex justify-between items-center text-body-md">
+            <span className="text-on-surface-variant">Expiry</span>
+            <span className={`font-medium ${isExpiring ? 'text-error font-bold' : ''}`}>
+                {contract.end_date ? new Date(contract.end_date).toLocaleDateString() : 'Not Set'}
+            </span>
+            </div>
+            </div>
+            <div className="mt-auto pt-4 border-t border-outline-variant flex gap-3">
+            <button className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary-container text-on-primary-container rounded-lg text-label-md font-label-md hover:bg-primary-container/80 transition-colors">
+            <span className="material-symbols-outlined text-[18px]" data-icon="auto_awesome">auto_awesome</span>
+                                    AI Summary
+                                </button>
+            <button className="w-10 h-10 flex items-center justify-center border border-outline-variant rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors" title="Analyze">
+            <span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
+            </button>
+            </div>
+            </div>
+        )
+    })
+)}
 </div>
 {/* Empty State Illustration */}
 <div className="mt-12 p-8 border border-dashed border-outline-variant rounded-2xl bg-surface-container-low flex flex-col items-center justify-center text-center">
@@ -328,12 +201,12 @@ export default function Contracts() {
 </div>
 {/* AI Overlay FAB */}
 <div className="fixed bottom-8 right-8 z-50">
-<button className="w-14 h-14 bg-[#0b1c30] dark:bg-[#071424] text-primary-fixed shadow-2xl rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group" id="ai-fab">
+<Link href="/ai-assistant" className="w-14 h-14 bg-[#0b1c30] dark:bg-[#071424] text-primary-fixed shadow-2xl rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 group" id="ai-fab">
 <span className="material-symbols-outlined text-[28px]" data-icon="smart_toy" >smart_toy</span>
 <div className="absolute right-16 bg-[#0b1c30] dark:bg-[#071424] text-white px-4 py-2 rounded-lg text-label-md font-label-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
             Ask Copilot about Repository
         </div>
-</button>
+</Link>
 </div>
 
 

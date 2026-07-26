@@ -1,8 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import UploadDocumentButton from '@/components/UploadDocumentButton';
 
-export default function KnowledgeBase() {
+export default function KnowledgeBase({
+  searchParams,
+}: {
+  searchParams: { folder?: string };
+}) {
+  const activeFolder = searchParams?.folder || 'General';
   return (
     <>
       
@@ -91,42 +97,39 @@ export default function KnowledgeBase() {
 <div className="flex-1 flex overflow-hidden">
 {/* Left Panel: Folder Structure */}
 <aside className="w-72 bg-surface-container-lowest border-r border-outline-variant flex flex-col p-6">
-<button className="flex items-center justify-center gap-2 w-full py-3 bg-primary text-on-primary rounded-lg font-label-md font-bold hover:opacity-90 transition-all mb-8 shadow-sm">
-<span className="material-symbols-outlined text-[20px]">upload_file</span>
-                Upload Documents
-            </button>
+<UploadDocumentButton />
 <div className="space-y-6 overflow-y-auto">
 <section>
 <h3 className="font-label-md text-label-md text-outline font-bold uppercase tracking-widest mb-3">Folders</h3>
 <div className="space-y-1">
-<button className="w-full flex items-center justify-between p-2 rounded-lg bg-surface-container-low text-primary font-bold font-body-md">
+<Link href="?folder=General" className={`w-full flex items-center justify-between p-2 rounded-lg font-body-md transition-colors ${activeFolder === 'General' ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low/50'}`}>
 <div className="flex items-center gap-3">
 <span className="material-symbols-outlined text-[20px]">folder</span>
                                 General
                             </div>
 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10">12</span>
-</button>
-<button className="w-full flex items-center justify-between p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low/50 transition-colors font-body-md">
+</Link>
+<Link href="?folder=Contracts" className={`w-full flex items-center justify-between p-2 rounded-lg font-body-md transition-colors ${activeFolder === 'Contracts' ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low/50'}`}>
 <div className="flex items-center gap-3">
 <span className="material-symbols-outlined text-[20px]">description</span>
                                 Contracts
                             </div>
 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-outline-variant/20">45</span>
-</button>
-<button className="w-full flex items-center justify-between p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low/50 transition-colors font-body-md">
+</Link>
+<Link href="?folder=Policies" className={`w-full flex items-center justify-between p-2 rounded-lg font-body-md transition-colors ${activeFolder === 'Policies' ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low/50'}`}>
 <div className="flex items-center gap-3">
 <span className="material-symbols-outlined text-[20px]">policy</span>
                                 Vendor Policies
                             </div>
 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-outline-variant/20">08</span>
-</button>
-<button className="w-full flex items-center justify-between p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low/50 transition-colors font-body-md">
+</Link>
+<Link href="?folder=Market" className={`w-full flex items-center justify-between p-2 rounded-lg font-body-md transition-colors ${activeFolder === 'Market' ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low/50'}`}>
 <div className="flex items-center gap-3">
 <span className="material-symbols-outlined text-[20px]">analytics</span>
                                 Market Intelligence
                             </div>
 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-outline-variant/20">19</span>
-</button>
+</Link>
 </div>
 </section>
 <section>

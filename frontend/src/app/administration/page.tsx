@@ -1,8 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import AdminActionButton from '@/components/AdminActionButton';
+import TemperatureSlider from '@/components/TemperatureSlider';
 
-export default function Administration() {
+export default function Administration({
+  searchParams,
+}: {
+  searchParams: { tab?: string };
+}) {
+  const activeTab = searchParams?.tab || 'users';
   return (
     <>
       
@@ -98,45 +105,39 @@ export default function Administration() {
 <p className="font-body-lg text-body-lg text-on-surface-variant mt-1">Configure your enterprise AI procurement environment and manage system access.</p>
 </div>
 <div className="flex gap-3">
-<button className="px-6 py-2.5 border border-outline text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-low transition-colors flex items-center gap-2">
-<span className="material-symbols-outlined text-[20px]">cloud_download</span> Export Data
-                    </button>
-<button className="px-6 py-2.5 bg-primary text-on-primary font-label-md text-label-md rounded-lg hover:opacity-90 shadow-sm transition-all flex items-center gap-2">
-<span className="material-symbols-outlined text-[20px]">save</span> Save Changes
-                    </button>
+<AdminActionButton label="Export Data" icon="cloud_download" successMessage="System data export completed successfully!" styleClass="px-6 py-2.5 border border-outline text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-low transition-colors" />
+<AdminActionButton label="Save Changes" icon="save" successMessage="Administration settings saved securely to the database!" styleClass="px-6 py-2.5 bg-primary text-on-primary font-label-md text-label-md rounded-lg hover:opacity-90 shadow-sm transition-all" />
 </div>
 </div>
 {/* Tab Navigation (Standardized Top Style) */}
 <div className="border-b border-outline-variant mb-8">
 <nav className="flex gap-8" id="settings-tabs">
-<button className="tab-btn border-b-2 border-primary text-primary font-bold pb-4 font-label-md text-label-md flex items-center gap-2" data-tab="users" >
+<Link href="?tab=users" className={`tab-btn pb-4 font-label-md text-label-md flex items-center gap-2 transition-colors ${activeTab === 'users' ? 'border-b-2 border-primary text-primary font-bold' : 'border-b-2 border-transparent text-on-surface-variant hover:text-primary'}`}>
 <span className="material-symbols-outlined text-[20px]">group</span> Users &amp; Roles
-                    </button>
-<button className="tab-btn border-b-2 border-transparent text-on-surface-variant pb-4 font-label-md text-label-md flex items-center gap-2 hover:text-primary transition-colors" data-tab="ai-config" >
+</Link>
+<Link href="?tab=ai-config" className={`tab-btn pb-4 font-label-md text-label-md flex items-center gap-2 transition-colors ${activeTab === 'ai-config' ? 'border-b-2 border-primary text-primary font-bold' : 'border-b-2 border-transparent text-on-surface-variant hover:text-primary'}`}>
 <span className="material-symbols-outlined text-[20px]">psychology</span> AI Configuration
-                    </button>
-<button className="tab-btn border-b-2 border-transparent text-on-surface-variant pb-4 font-label-md text-label-md flex items-center gap-2 hover:text-primary transition-colors" data-tab="vector" >
+</Link>
+<Link href="?tab=vector" className={`tab-btn pb-4 font-label-md text-label-md flex items-center gap-2 transition-colors ${activeTab === 'vector' ? 'border-b-2 border-primary text-primary font-bold' : 'border-b-2 border-transparent text-on-surface-variant hover:text-primary'}`}>
 <span className="material-symbols-outlined text-[20px]">database</span> Vector Database
-                    </button>
-<button className="tab-btn border-b-2 border-transparent text-on-surface-variant pb-4 font-label-md text-label-md flex items-center gap-2 hover:text-primary transition-colors" data-tab="integrations" >
+</Link>
+<Link href="?tab=integrations" className={`tab-btn pb-4 font-label-md text-label-md flex items-center gap-2 transition-colors ${activeTab === 'integrations' ? 'border-b-2 border-primary text-primary font-bold' : 'border-b-2 border-transparent text-on-surface-variant hover:text-primary'}`}>
 <span className="material-symbols-outlined text-[20px]">hub</span> Integrations
-                    </button>
-<button className="tab-btn border-b-2 border-transparent text-on-surface-variant pb-4 font-label-md text-label-md flex items-center gap-2 hover:text-primary transition-colors" data-tab="audit" >
+</Link>
+<Link href="?tab=audit" className={`tab-btn pb-4 font-label-md text-label-md flex items-center gap-2 transition-colors ${activeTab === 'audit' ? 'border-b-2 border-primary text-primary font-bold' : 'border-b-2 border-transparent text-on-surface-variant hover:text-primary'}`}>
 <span className="material-symbols-outlined text-[20px]">history</span> Audit Logs
-                    </button>
-<button className="tab-btn border-b-2 border-transparent text-on-surface-variant pb-4 font-label-md text-label-md flex items-center gap-2 hover:text-primary transition-colors" data-tab="general" >
+</Link>
+<Link href="?tab=general" className={`tab-btn pb-4 font-label-md text-label-md flex items-center gap-2 transition-colors ${activeTab === 'general' ? 'border-b-2 border-primary text-primary font-bold' : 'border-b-2 border-transparent text-on-surface-variant hover:text-primary'}`}>
 <span className="material-symbols-outlined text-[20px]">settings_accessibility</span> General
-                    </button>
+</Link>
 </nav>
 </div>
 {/* Users & Roles Tab */}
-<div className="tab-content active space-y-6" id="users">
+<div className={`tab-content space-y-6 ${activeTab === 'users' ? 'block' : 'hidden'}`} id="users">
 <div className="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
 <div className="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-container-low/30">
 <h4 className="font-title-lg text-title-lg text-on-surface">Organization Members</h4>
-<button className="px-4 py-2 bg-primary-container text-on-primary-container font-label-md text-label-md rounded-lg flex items-center gap-2 hover:opacity-90 transition-opacity">
-<span className="material-symbols-outlined text-[18px]">person_add</span> Add User
-                        </button>
+<AdminActionButton label="Add User" icon="person_add" successMessage="New user invite sent successfully!" styleClass="px-4 py-2 bg-primary-container text-on-primary-container font-label-md text-label-md rounded-lg hover:opacity-90 transition-opacity" />
 </div>
 <table className="w-full text-left">
 <thead className="bg-surface-container-low text-on-surface-variant font-label-md text-label-md uppercase tracking-wider">
@@ -223,7 +224,7 @@ export default function Administration() {
 </div>
 </div>
 {/* AI Configuration Tab */}
-<div className="tab-content space-y-8" id="ai-config">
+<div className={`tab-content space-y-8 ${activeTab === 'ai-config' ? 'block' : 'hidden'}`} id="ai-config">
 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 <div className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant">
 <div className="flex items-center gap-2 mb-6">
@@ -242,7 +243,7 @@ export default function Administration() {
 <p className="font-caption text-on-surface-variant">Highly capable for complex reasoning and extraction.</p>
 </div>
 </div>
-<input checked="" className="text-primary focus:ring-primary h-4 w-4" name="model" type="radio"/>
+<input defaultChecked className="text-primary focus:ring-primary h-4 w-4" name="model" type="radio"/>
 </div>
 </label>
 <label className="block group cursor-pointer">
@@ -261,14 +262,7 @@ export default function Administration() {
 </label>
 </div>
 <div className="mt-8 space-y-6">
-<div>
-<div className="flex justify-between items-center mb-2">
-<label className="font-label-md text-label-md text-on-surface font-semibold">Temperature</label>
-<span className="font-label-md text-label-md text-primary" id="temp-val">0.2</span>
-</div>
-<input className="w-full h-2 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary" max="1" min="0" oninput="document.getElementById('temp-val').innerText = this.value" step="0.1" type="range" value="0.2"/>
-<p className="mt-2 font-caption text-caption text-on-surface-variant">Lower values are more deterministic and precise for legal/procurement analysis.</p>
-</div>
+<TemperatureSlider />
 </div>
 </div>
 <div className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant">
@@ -286,7 +280,7 @@ export default function Administration() {
 </div>
 </div>
 {/* Vector Database Tab */}
-<div className="tab-content space-y-8" id="vector">
+<div className={`tab-content space-y-8 ${activeTab === 'vector' ? 'block' : 'hidden'}`} id="vector">
 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 <div className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant">
 <p className="font-label-md text-label-md text-on-surface-variant uppercase">Index Health</p>
@@ -313,10 +307,8 @@ export default function Administration() {
 <p className="font-body-md text-on-surface-variant">Manage vector embeddings for procurement knowledge base.</p>
 </div>
 <div className="flex gap-2">
-<button className="px-4 py-2 border border-outline text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-low transition-colors">Clear Index</button>
-<button className="px-4 py-2 bg-primary text-on-primary font-label-md text-label-md rounded-lg flex items-center gap-2 hover:opacity-90">
-<span className="material-symbols-outlined text-[18px]">sync</span> Force Re-index
-                            </button>
+<AdminActionButton label="Clear Index" icon="delete" successMessage="Vector database index cleared successfully!" styleClass="px-4 py-2 border border-error text-error rounded-lg font-label-md font-bold hover:bg-error-container/20 transition-colors w-full justify-center" />
+<AdminActionButton label="Force Re-index" icon="sync" successMessage="Forced document re-indexing started!" styleClass="px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md font-bold hover:opacity-90 transition-opacity w-full justify-center" />
 </div>
 </div>
 <div className="p-12 flex items-center justify-center bg-background/50">
@@ -329,7 +321,7 @@ export default function Administration() {
 </div>
 </div>
 {/* Integrations Tab */}
-<div className="tab-content" id="integrations">
+<div className={`tab-content ${activeTab === 'integrations' ? 'block' : 'hidden'}`} id="integrations">
 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 {/* SAP ERP */}
 <div className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant hover:shadow-md transition-all group">
@@ -339,7 +331,7 @@ export default function Administration() {
 </div>
 <h5 className="font-body-md font-semibold text-on-surface">SAP ERP</h5>
 <p className="font-caption text-on-surface-variant mt-2 mb-6 h-10 overflow-hidden">Sync purchase orders, vendor master data, and spend analytics.</p>
-<button className="w-full py-2 border border-outline text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-low transition-colors">Configure</button>
+<AdminActionButton label="Configure" icon="settings" successMessage="Connection settings saved!" styleClass="w-full py-2 border border-outline text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-low transition-colors justify-center" />
 </div>
 {/* Salesforce */}
 <div className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant hover:shadow-md transition-all group">
@@ -349,7 +341,7 @@ export default function Administration() {
 </div>
 <h5 className="font-body-md font-semibold text-on-surface">Salesforce CRM</h5>
 <p className="font-caption text-on-surface-variant mt-2 mb-6 h-10 overflow-hidden">Import vendor relationship history and contract negotiation logs.</p>
-<button className="w-full py-2 border border-outline text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-low transition-colors">Configure</button>
+<AdminActionButton label="Configure" icon="settings" successMessage="Connection settings saved!" styleClass="w-full py-2 border border-outline text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container-low transition-colors justify-center" />
 </div>
 {/* Slack */}
 <div className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant hover:shadow-md transition-all group">
@@ -374,7 +366,7 @@ export default function Administration() {
 </div>
 </div>
 {/* Audit Logs Tab */}
-<div className="tab-content space-y-6" id="audit">
+<div className={`tab-content space-y-6 ${activeTab === 'audit' ? 'block' : 'hidden'}`} id="audit">
 <div className="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
 <div className="p-6 border-b border-outline-variant bg-surface-container-low/30 flex justify-between items-center">
 <h4 className="font-title-lg text-title-lg text-on-surface">System Activity Timeline</h4>
@@ -450,7 +442,7 @@ export default function Administration() {
 </div>
 </div>
 {/* General Settings Tab */}
-<div className="tab-content space-y-8" id="general">
+<div className={`tab-content space-y-8 ${activeTab === 'general' ? 'block' : 'hidden'}`} id="general">
 <div className="bg-surface-container-lowest p-8 rounded-xl border border-outline-variant max-w-4xl">
 <div className="space-y-12">
 {/* Appearance */}

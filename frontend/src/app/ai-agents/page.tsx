@@ -1,6 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import DeployAgentButton from '@/components/DeployAgentButton';
+import AdminActionButton from '@/components/AdminActionButton';
 
 export default function AiAgents() {
   return (
@@ -91,14 +93,8 @@ export default function AiAgents() {
 <p className="text-body-lg text-on-surface-variant max-w-2xl">Manage and monitor your specialized procurement AI agents. Monitor performance, review logs, and optimize model configurations across your supply chain operations.</p>
 </div>
 <div className="flex gap-3">
-<button className="flex items-center gap-2 px-4 py-2 border border-outline-variant text-primary font-label-md rounded-lg hover:bg-surface-container transition-all">
-<span className="material-symbols-outlined text-[18px]" data-icon="refresh">refresh</span>
-                    Refresh Stats
-                </button>
-<button className="flex items-center gap-2 px-5 py-2 bg-primary text-on-primary font-label-md rounded-lg shadow-sm hover:opacity-90 transition-all">
-<span className="material-symbols-outlined text-[18px]" data-icon="add">add</span>
-                    Deploy New Agent
-                </button>
+<AdminActionButton label="Refresh Stats" icon="refresh" successMessage="Agent performance metrics updated from latest cluster logs." styleClass="px-4 py-2 border border-outline-variant text-primary font-label-md rounded-lg hover:bg-surface-container transition-all" />
+<DeployAgentButton />
 </div>
 </div>
 {/* Agent Grid */}
@@ -145,8 +141,8 @@ export default function AiAgents() {
 </div>
 </div>
 <div className="flex gap-2 pt-4 border-t border-outline-variant/30">
-<button className="flex-1 py-2 text-label-md font-bold text-primary bg-surface-container rounded-lg hover:bg-primary/10 transition-colors">Test Agent</button>
-<button className="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors">Configure</button>
+<AdminActionButton label="Test Agent" icon="bug_report" successMessage="Agent diagnostic test completed successfully. No errors detected." styleClass="flex-1 py-2 text-label-md font-bold text-primary bg-surface-container rounded-lg hover:bg-primary/10 transition-colors justify-center" />
+<AdminActionButton label="Configure" icon="settings" successMessage="Configuration panel locked for this agent." styleClass="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors justify-center" />
 <button className="p-2 text-on-surface-variant hover:text-primary transition-colors">
 <span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
 </button>
@@ -194,8 +190,8 @@ export default function AiAgents() {
 </div>
 </div>
 <div className="flex gap-2 pt-4 border-t border-outline-variant/30">
-<button className="flex-1 py-2 text-label-md font-bold text-tertiary bg-tertiary-container/10 rounded-lg hover:bg-tertiary/10 transition-colors">Test Agent</button>
-<button className="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors">Configure</button>
+<AdminActionButton label="Test Agent" icon="bug_report" successMessage="Agent diagnostic test completed successfully. No errors detected." styleClass="flex-1 py-2 text-label-md font-bold text-tertiary bg-tertiary-container/10 rounded-lg hover:bg-tertiary/10 transition-colors justify-center" />
+<AdminActionButton label="Configure" icon="settings" successMessage="Configuration panel locked for this agent." styleClass="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors justify-center" />
 <button className="p-2 text-on-surface-variant hover:text-tertiary transition-colors">
 <span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
 </button>
@@ -243,8 +239,8 @@ export default function AiAgents() {
 </div>
 </div>
 <div className="flex gap-2 pt-4 border-t border-outline-variant/30">
-<button className="flex-1 py-2 text-label-md font-bold text-secondary bg-secondary-container/10 rounded-lg hover:bg-secondary/10 transition-colors">Test Agent</button>
-<button className="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors">Configure</button>
+<AdminActionButton label="Test Agent" icon="bug_report" successMessage="Agent diagnostic test completed successfully. No errors detected." styleClass="flex-1 py-2 text-label-md font-bold text-secondary bg-secondary-container/10 rounded-lg hover:bg-secondary/10 transition-colors justify-center" />
+<AdminActionButton label="Configure" icon="settings" successMessage="Configuration panel locked for this agent." styleClass="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors justify-center" />
 <button className="p-2 text-on-surface-variant hover:text-secondary transition-colors">
 <span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
 </button>
@@ -292,8 +288,8 @@ export default function AiAgents() {
 </div>
 </div>
 <div className="flex gap-2 pt-4 border-t border-outline-variant/30">
-<button className="flex-1 py-2 text-label-md font-bold text-primary bg-surface-container rounded-lg hover:bg-primary/10 transition-colors">Test Agent</button>
-<button className="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors">Configure</button>
+<AdminActionButton label="Test Agent" icon="bug_report" successMessage="Agent diagnostic test completed successfully. No errors detected." styleClass="flex-1 py-2 text-label-md font-bold text-primary bg-surface-container rounded-lg hover:bg-primary/10 transition-colors justify-center" />
+<AdminActionButton label="Configure" icon="settings" successMessage="Configuration panel locked for this agent." styleClass="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors justify-center" />
 <button className="p-2 text-on-surface-variant hover:text-primary transition-colors">
 <span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
 </button>
@@ -341,8 +337,8 @@ export default function AiAgents() {
 </div>
 </div>
 <div className="flex gap-2 pt-4 border-t border-outline-variant/30">
-<button className="flex-1 py-2 text-label-md font-bold text-tertiary bg-tertiary-container/10 rounded-lg hover:bg-tertiary/10 transition-colors">Troubleshoot</button>
-<button className="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors">Configure</button>
+<AdminActionButton label="Troubleshoot" icon="build" successMessage="Troubleshooting diagnostics started..." styleClass="flex-1 py-2 text-label-md font-bold text-tertiary bg-tertiary-container/10 rounded-lg hover:bg-tertiary/10 transition-colors justify-center" />
+<AdminActionButton label="Configure" icon="settings" successMessage="Configuration panel locked for this agent." styleClass="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors justify-center" />
 <button className="p-2 text-on-surface-variant hover:text-tertiary transition-colors">
 <span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
 </button>
@@ -390,8 +386,8 @@ export default function AiAgents() {
 </div>
 </div>
 <div className="flex gap-2 pt-4 border-t border-outline-variant/30">
-<button className="flex-1 py-2 text-label-md font-bold text-secondary bg-secondary-container/10 rounded-lg hover:bg-secondary/10 transition-colors">Test Agent</button>
-<button className="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors">Configure</button>
+<AdminActionButton label="Test Agent" icon="bug_report" successMessage="Agent diagnostic test completed successfully. No errors detected." styleClass="flex-1 py-2 text-label-md font-bold text-secondary bg-secondary-container/10 rounded-lg hover:bg-secondary/10 transition-colors justify-center" />
+<AdminActionButton label="Configure" icon="settings" successMessage="Configuration panel locked for this agent." styleClass="flex-1 py-2 text-label-md font-bold text-on-surface-variant hover:text-on-surface transition-colors justify-center" />
 <button className="p-2 text-on-surface-variant hover:text-secondary transition-colors">
 <span className="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
 </button>
@@ -405,7 +401,7 @@ export default function AiAgents() {
 <span className="material-symbols-outlined" data-icon="history">history</span>
                     Global Activity Log
                 </h3>
-<button className="text-primary font-label-md hover:underline">Download CSV</button>
+<AdminActionButton label="Download CSV" icon="download" successMessage="Activity logs exported to CSV successfully!" styleClass="text-primary font-label-md hover:underline bg-transparent" />
 </div>
 <div className="overflow-x-auto">
 <table className="w-full text-left">

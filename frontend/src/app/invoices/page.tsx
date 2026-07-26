@@ -1,8 +1,29 @@
 import React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import UploadInvoiceButton from '@/components/UploadInvoiceButton';
+import ExportInvoicesButton from '@/components/ExportInvoicesButton';
 
-export default function Invoices() {
+async function getInvoices() {
+  try {
+    const res = await fetch("http://127.0.0.1:8000/invoices/", { cache: 'no-store' });
+    if (!res.ok) return [];
+    return await res.json();
+  } catch (e) {
+    return [];
+  }
+}
+
+export default async function Invoices({
+  searchParams,
+}: {
+  searchParams: { page?: string };
+}) {
+  const currentPage = parseInt(searchParams?.page || '1', 10);
+  const itemsPerPage = 8;
+  const allInvoices = await getInvoices();
+  const totalPages = Math.ceil((allInvoices.length || 1) / itemsPerPage);
+  const invoices = allInvoices.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
   return (
     <>
       
@@ -93,14 +114,8 @@ export default function Invoices() {
 <p className="text-body-lg text-on-surface-variant">Real-time procurement oversight &amp; payment cycles.</p>
 </div>
 <div className="flex gap-3">
-<button className="flex items-center gap-2 px-4 py-2.5 border border-outline text-on-surface font-label-md rounded-lg hover:bg-surface-container-low transition-colors">
-<span className="material-symbols-outlined text-[20px]">download</span>
-                Export Report
-            </button>
-<button className="flex items-center gap-2 px-4 py-2.5 bg-primary text-on-primary font-label-md rounded-lg hover:opacity-90 transition-opacity shadow-sm">
-<span className="material-symbols-outlined text-[20px]">add</span>
-                Upload Invoice
-            </button>
+<ExportInvoicesButton />
+<UploadInvoiceButton />
 </div>
 </div>
 {/* KPI Cards Grid */}
@@ -276,138 +291,77 @@ export default function Invoices() {
 </tr>
 </thead>
 <tbody className="divide-y divide-outline-variant">
-<tr className="table-row-hover transition-colors group">
-<td className="px-6 py-4">
-<div className="flex items-center gap-3">
-<div className="w-10 h-10 rounded bg-surface-container-low border border-outline-variant overflow-hidden flex items-center justify-center">
-<img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsV0OHy6xXkQd6zFifH7kySbcCjMOPtMrAdWgbxPahOnVXjpeHkfbzi5tmrA6Adrtx4mEmDmNbOP4Yato0bq9fOZBVPQfcADGOsCHnA-ASvR1IYEe3LpmMgo7kJRXgnmxyoNgdX74ZLEJQCnrc9n5Kx3vyyj0pegWka7Jbi9VJR2RkESQ9Lbs9dV2512a_we-s7v4lb47ZBSRyDQqlc9dBr903VgcrLkPHMZ2Uoo9ZjxOEO053IQgsUqrjCAPQfYE8jAKZnjxGWJk"/>
-</div>
-<div className="flex flex-col">
-<span className="font-body-md font-bold">Maersk Global</span>
-<span className="font-caption text-on-surface-variant">INV-2024-001</span>
-</div>
-</div>
-</td>
-<td className="px-6 py-4 font-bold">$24,500.00</td>
-<td className="px-6 py-4 text-on-surface-variant">May 24, 2024</td>
-<td className="px-6 py-4">
-<span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md bg-primary-container/20 text-primary">
-<span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                                Pending
-                            </span>
-</td>
-<td className="px-6 py-4">
-<span className="inline-flex items-center px-2 py-0.5 rounded font-label-md bg-tertiary-container/20 text-tertiary">High</span>
-</td>
-<td className="px-6 py-4 text-right">
-<div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-<button className="p-1.5 hover:bg-surface-container rounded-full text-on-surface-variant"><span className="material-symbols-outlined text-[20px]">visibility</span></button>
-<button className="p-1.5 hover:bg-primary/10 rounded-full text-primary"><span className="material-symbols-outlined text-[20px]">check</span></button>
-<button className="p-1.5 hover:bg-error/10 rounded-full text-error"><span className="material-symbols-outlined text-[20px]">flag</span></button>
-</div>
-</td>
-</tr>
-<tr className="table-row-hover transition-colors group">
-<td className="px-6 py-4">
-<div className="flex items-center gap-3">
-<div className="w-10 h-10 rounded bg-surface-container-low border border-outline-variant overflow-hidden flex items-center justify-center">
-<img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC75uAsz0bsyJqsFfIVt4QO-ciRyFnwed44IcyFR4pLmwMz5TLlqsPE1JvJMvKAS9mC5C3_eI58UkKjs0dKAMGXZiUReux-tHyBpYh20HXfDpg8Sz0xGPEMB5pzE2NLsrc08JdEpjFTz0G669IUi4soHTuOdwJKT9IIDZByGuOUxDO2No2uX-F_K5UtjrWC3wToixwFcQ1YnDxhhy8uCj3ct5xTm90s5REiBS_FqgOSRnFZfnjPAZj6ibLMRkPW6D2uXEsmvDZsQEM"/>
-</div>
-<div className="flex flex-col">
-<span className="font-body-md font-bold">CloudScale IT</span>
-<span className="font-caption text-on-surface-variant">INV-2024-002</span>
-</div>
-</div>
-</td>
-<td className="px-6 py-4 font-bold">$8,120.45</td>
-<td className="px-6 py-4 text-error font-bold">May 12, 2024</td>
-<td className="px-6 py-4">
-<span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md bg-error-container/20 text-error">
-<span className="w-1.5 h-1.5 rounded-full bg-error"></span>
-                                Overdue
-                            </span>
-</td>
-<td className="px-6 py-4">
-<span className="inline-flex items-center px-2 py-0.5 rounded font-label-md bg-error/10 text-error">Critical</span>
-</td>
-<td className="px-6 py-4 text-right">
-<div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-<button className="p-1.5 hover:bg-surface-container rounded-full text-on-surface-variant"><span className="material-symbols-outlined text-[20px]">visibility</span></button>
-<button className="p-1.5 hover:bg-primary/10 rounded-full text-primary"><span className="material-symbols-outlined text-[20px]">check</span></button>
-<button className="p-1.5 hover:bg-error/10 rounded-full text-error"><span className="material-symbols-outlined text-[20px]">flag</span></button>
-</div>
-</td>
-</tr>
-<tr className="table-row-hover transition-colors group">
-<td className="px-6 py-4">
-<div className="flex items-center gap-3">
-<div className="w-10 h-10 rounded bg-surface-container-low border border-outline-variant overflow-hidden flex items-center justify-center">
-<img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLk215CL-1zjcMQh63vn2IsGBFxvd28S5wuI4paBIJyXly3bmrBzrL7uawW1I5Jic0TgNLZMLJc8qOEcdTMrAZyExgHV0WK_1RCTNKNg4U6QVzH7IPhqduIM0neQMN8Fedvvt951d9_wr2b6uByYdHR_fmT6vgcMjBNdfufqmBT7JbVeOZFAfHKX8_TEyJeOmtHDRYSRKmz6uq6oyJITw3xNNTIcjwOB1hPudpd-3xLbJzIqkY_mrVYkY9mhZzwtwWu5xCgKTIcpg"/>
-</div>
-<div className="flex flex-col">
-<span className="font-body-md font-bold">Legal Partners Ltd.</span>
-<span className="font-caption text-on-surface-variant">INV-2024-008</span>
-</div>
-</div>
-</td>
-<td className="px-6 py-4 font-bold">$12,400.00</td>
-<td className="px-6 py-4 text-on-surface-variant">May 28, 2024</td>
-<td className="px-6 py-4">
-<span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md bg-secondary-container/30 text-on-secondary-container">
-<span className="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                                Approved
-                            </span>
-</td>
-<td className="px-6 py-4">
-<span className="inline-flex items-center px-2 py-0.5 rounded font-label-md bg-surface-container text-on-surface-variant">Medium</span>
-</td>
-<td className="px-6 py-4 text-right">
-<div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-<button className="p-1.5 hover:bg-surface-container rounded-full text-on-surface-variant"><span className="material-symbols-outlined text-[20px]">visibility</span></button>
-<button className="p-1.5 opacity-20 cursor-not-allowed text-primary"><span className="material-symbols-outlined text-[20px]">check</span></button>
-<button className="p-1.5 hover:bg-error/10 rounded-full text-error"><span className="material-symbols-outlined text-[20px]">flag</span></button>
-</div>
-</td>
-</tr>
-<tr className="table-row-hover transition-colors group">
-<td className="px-6 py-4">
-<div className="flex items-center gap-3">
-<div className="w-10 h-10 rounded bg-surface-container-low border border-outline-variant overflow-hidden flex items-center justify-center">
-<img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwJipuwcygW5RFwlUk06vo8On1qXHuRwxvKXKBrWHIMdateY_zNPJ-hi2oMXOvy7LdJrSR6kCiCBsYMEviwrSe11A8WXv27lVVCo4fYhlPyILE15NC4EyQw_Sryok21jeRWQ5wHvnEoMHrAm-1ig19Z7J_HroLnq682VWBXlG6hZy3CXsco5IcbMsP4YcgQHM4hPzlYHDmv-Dod85wU3FvrFh9sWeSulfqo-gUlYKEGae6ugsC6SJYPaOuanw3Ku-sgm5odFSzfW0"/>
-</div>
-<div className="flex flex-col">
-<span className="font-body-md font-bold">Office Supply Co.</span>
-<span className="font-caption text-on-surface-variant">INV-2024-003</span>
-</div>
-</div>
-</td>
-<td className="px-6 py-4 font-bold">$1,250.00</td>
-<td className="px-6 py-4 text-on-surface-variant">May 15, 2024</td>
-<td className="px-6 py-4">
-<span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md bg-surface-container-highest/50 text-on-surface-variant">
-<span className="w-1.5 h-1.5 rounded-full bg-outline"></span>
-                                Paid
-                            </span>
-</td>
-<td className="px-6 py-4">
-<span className="inline-flex items-center px-2 py-0.5 rounded font-label-md bg-surface-container text-on-surface-variant">Low</span>
-</td>
-<td className="px-6 py-4 text-right">
-<div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-<button className="p-1.5 hover:bg-surface-container rounded-full text-on-surface-variant"><span className="material-symbols-outlined text-[20px]">visibility</span></button>
-<button className="p-1.5 opacity-10 cursor-not-allowed"><span className="material-symbols-outlined text-[20px]">check</span></button>
-<button className="p-1.5 hover:bg-error/10 rounded-full text-error"><span className="material-symbols-outlined text-[20px]">flag</span></button>
-</div>
-</td>
-</tr>
+{invoices.length === 0 ? (
+    <tr><td colSpan={6} className="px-6 py-8 text-center text-on-surface-variant">No invoices found.</td></tr>
+) : (
+    invoices.map((inv: any) => {
+        let statusClass = "bg-surface-container-highest/50 text-on-surface-variant";
+        let statusIcon = "bg-outline";
+        if (inv.status === "Overdue") {
+            statusClass = "bg-error-container/20 text-error";
+            statusIcon = "bg-error";
+        } else if (inv.status === "Approved") {
+            statusClass = "bg-secondary-container/30 text-on-secondary-container";
+            statusIcon = "bg-secondary";
+        }
+        
+        return (
+            <tr key={inv.id} className="table-row-hover transition-colors group">
+            <td className="px-6 py-4">
+            <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded bg-surface-container-low border border-outline-variant text-primary flex items-center justify-center">
+                <span className="material-symbols-outlined">receipt_long</span>
+            </div>
+            <div className="flex flex-col">
+            <span className="font-body-md font-bold">Vendor {inv.vendor_id}</span>
+            <span className="font-caption text-on-surface-variant">{inv.invoice_number}</span>
+            </div>
+            </div>
+            </td>
+            <td className="px-6 py-4 font-bold">${inv.amount_due.toLocaleString()}</td>
+            <td className={`px-6 py-4 ${inv.status === "Overdue" ? 'text-error font-bold' : 'text-on-surface-variant'}`}>
+                {inv.due_date ? new Date(inv.due_date).toLocaleDateString() : 'N/A'}
+            </td>
+            <td className="px-6 py-4">
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-md ${statusClass}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${statusIcon}`}></span>
+                                            {inv.status}
+                                        </span>
+            </td>
+            <td className="px-6 py-4">
+            <span className="inline-flex items-center px-2 py-0.5 rounded font-label-md bg-surface-container text-on-surface-variant">Medium</span>
+            </td>
+            <td className="px-6 py-4 text-right">
+            <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button className="p-1.5 hover:bg-surface-container rounded-full text-on-surface-variant"><span className="material-symbols-outlined text-[20px]">visibility</span></button>
+            <button className="p-1.5 hover:bg-primary/10 rounded-full text-primary"><span className="material-symbols-outlined text-[20px]">check</span></button>
+            <button className="p-1.5 hover:bg-error/10 rounded-full text-error"><span className="material-symbols-outlined text-[20px]">flag</span></button>
+            </div>
+            </td>
+            </tr>
+        )
+    })
+)}
 </tbody>
 </table>
 </div>
-<div className="p-4 border-t border-outline-variant flex items-center justify-between bg-surface-container-lowest">
-<span className="font-caption text-caption text-on-surface-variant">Showing 4 of 48 invoices</span>
+<div className="flex justify-between items-center px-6 py-4 bg-surface-container-low/30 border-t border-outline-variant">
+<span className="font-label-md text-label-md text-on-surface-variant">
+                    Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, allInvoices.length)} of {allInvoices.length} invoices
+                </span>
 <div className="flex gap-2">
-<button className="px-4 py-1.5 border border-outline-variant rounded font-label-md hover:bg-surface-container-low transition-colors">Previous</button>
-<button className="px-4 py-1.5 bg-primary text-on-primary rounded font-label-md hover:opacity-90 transition-opacity">Next</button>
+<Link 
+    href={`?page=${Math.max(1, currentPage - 1)}`} 
+    className={`px-4 py-1.5 border border-outline-variant rounded font-label-md transition-colors ${currentPage <= 1 ? 'opacity-50 pointer-events-none' : 'hover:bg-surface-container-low'}`}
+>
+    Previous
+</Link>
+<Link 
+    href={`?page=${Math.min(totalPages, currentPage + 1)}`} 
+    className={`px-4 py-1.5 border border-outline-variant rounded font-label-md transition-colors ${currentPage >= totalPages ? 'opacity-50 pointer-events-none' : 'hover:bg-surface-container-low'}`}
+>
+    Next
+</Link>
 </div>
 </div>
 </div>
@@ -419,9 +373,9 @@ export default function Invoices() {
 </main>
 {/* AI Assistant FAB */}
 <div className="fixed bottom-8 right-8 z-50">
-<button className="w-14 h-14 bg-[#0b1c30] dark:bg-[#071424] text-primary-fixed shadow-2xl rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300" id="ai-fab">
+<Link href="/ai-assistant" className="w-14 h-14 bg-[#0b1c30] dark:bg-[#071424] text-primary-fixed shadow-2xl rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300" id="ai-fab">
 <span className="material-symbols-outlined text-[28px]" >smart_toy</span>
-</button>
+</Link>
 </div>
 
 
