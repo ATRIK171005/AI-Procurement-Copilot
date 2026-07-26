@@ -21,11 +21,13 @@ load_dotenv(override=True)
 
 models.Base.metadata.create_all(bind=engine)
 
-from routers import auth, vendors, documents
+from routers import auth, vendors, documents, contracts, invoices
 
 app.include_router(auth.router)
 app.include_router(vendors.router)
 app.include_router(documents.router)
+app.include_router(contracts.router)
+app.include_router(invoices.router)
 
 
 class ChatRequest(BaseModel):

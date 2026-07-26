@@ -13,7 +13,7 @@ def get_llm():
     return ChatOpenAI(
         api_key=api_key,
         base_url="https://openrouter.ai/api/v1",
-        model="nvidia/nemotron-3-nano-30b-a3b:free",
+        model="nvidia/nemotron-3-ultra-550b-a55b:free",
         temperature=0
     )
 

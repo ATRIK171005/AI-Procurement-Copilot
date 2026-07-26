@@ -44,3 +44,38 @@ class VendorResponse(VendorBase):
 
     class Config:
         from_attributes = True
+
+class ContractBase(BaseModel):
+    vendor_id: int
+    title: str
+    start_date: Optional[datetime] = None
+    end_date: Optional[datetime] = None
+    file_url: Optional[str] = None
+
+class ContractCreate(ContractBase):
+    pass
+
+class ContractResponse(ContractBase):
+    id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class InvoiceBase(BaseModel):
+    vendor_id: int
+    po_id: Optional[int] = None
+    invoice_number: str
+    amount_due: float
+    due_date: Optional[datetime] = None
+    status: Optional[str] = "Unpaid"
+
+class InvoiceCreate(InvoiceBase):
+    pass
+
+class InvoiceResponse(InvoiceBase):
+    id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
