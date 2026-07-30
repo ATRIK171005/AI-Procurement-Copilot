@@ -141,8 +141,8 @@ function Sidebar({
 
       {/* Workspace switcher */}
       <div className="flex items-center gap-3 border-b border-sidebar-border px-4 py-4">
-        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_4px_12px_rgba(0,0,0,0.1)] border border-border/50">
-          <img src="/maersk-logo.png" alt="Maersk Logo" className="h-6 w-6 object-contain" />
+        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl overflow-hidden shadow-[0_4px_12px_rgba(0,0,0,0.1)] border border-border/50 bg-white">
+          <img src="/maersk-logo.png" alt="Maersk Logo" className="h-full w-full object-cover" />
         </div>
         {!collapsed && (
           <button className="group flex min-w-0 flex-1 items-center justify-between rounded-md px-1 py-1 text-left hover:bg-sidebar-accent transition-colors">
