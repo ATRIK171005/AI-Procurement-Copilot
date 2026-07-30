@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   Paperclip,
   AtSign,
@@ -116,8 +118,25 @@ export function ChatView() {
           id: crypto.randomUUID(),
           role: "ai",
           content: (
-            <div className="space-y-2 text-[13.5px] leading-relaxed whitespace-pre-wrap">
-              {data.response || "No response received."}
+            <div className="space-y-2 text-[13.5px] leading-relaxed">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  table: ({node, ...props}) => (
+                    <div className="my-4 w-full overflow-hidden rounded-md border border-border/70 bg-background/30">
+                      <table className="w-full text-left text-sm" {...props} />
+                    </div>
+                  ),
+                  th: ({node, ...props}) => <th className="border-b border-border/80 bg-muted/30 px-3 py-2 font-medium text-foreground" {...props} />,
+                  td: ({node, ...props}) => <td className="border-b border-border/40 px-3 py-2.5 text-muted-foreground last:border-0" {...props} />,
+                  a: ({node, ...props}) => <a className="text-primary hover:underline" {...props} />,
+                  strong: ({node, ...props}) => <strong className="font-semibold text-foreground" {...props} />,
+                  ul: ({node, ...props}) => <ul className="ml-4 list-disc space-y-1 my-2" {...props} />,
+                  ol: ({node, ...props}) => <ol className="ml-4 list-decimal space-y-1 my-2" {...props} />,
+                }}
+              >
+                {data.response || "No response received."}
+              </ReactMarkdown>
             </div>
           ),
         },
@@ -199,9 +218,9 @@ export function ChatView() {
           className="w-full resize-none rounded-xl bg-transparent px-3 py-2 text-[14px] outline-none placeholder:text-muted-foreground"
         />
         <div className="mt-1 flex items-center gap-1.5 px-1.5 pb-1">
-          <IconChip icon={AtSign} label="Tag" />
-          <IconChip icon={Paperclip} label="Attach" />
-          <IconChip icon={Database} label="ERP" />
+          <IconChip icon={AtSign} label="Tag" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "@" : " @"))} />
+          <IconChip icon={Paperclip} label="Attach" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "📎 " : " 📎 "))} />
+          <IconChip icon={Database} label="ERP" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "/erp " : " /erp "))} />
           <div className="ml-auto flex items-center gap-2 text-[10.5px] text-muted-foreground">
             <span className="hidden sm:inline">Shift + Enter for newline</span>
             <Button
@@ -218,9 +237,9 @@ export function ChatView() {
   );
 }
 
-function IconChip({ icon: Icon, label }: { icon: typeof AtSign; label: string }) {
+function IconChip({ icon: Icon, label, onClick }: { icon: typeof AtSign; label: string; onClick?: () => void }) {
   return (
-    <button className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-background/50 px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground">
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-background/50 px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground">
       <Icon className="h-3 w-3" />
       {label}
     </button>
