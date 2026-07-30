@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ArrowUpRight,
   ArrowDownRight,
@@ -29,19 +30,31 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
-const spendData = [
-  { m: "Feb", spend: 280, saved: 22 },
-  { m: "Mar", spend: 310, saved: 34 },
-  { m: "Apr", spend: 295, saved: 28 },
-  { m: "May", spend: 360, saved: 42 },
-  { m: "Jun", spend: 340, saved: 46 },
-  { m: "Jul", spend: 405, saved: 58 },
-  { m: "Aug", spend: 380, saved: 55 },
-  { m: "Sep", spend: 445, saved: 72 },
-  { m: "Oct", spend: 470, saved: 88 },
-  { m: "Nov", spend: 510, saved: 96 },
-  { m: "Dec", spend: 495, saved: 102 },
-  { m: "Jan", spend: 542, saved: 118 },
+const allSpendData = [
+  { m: "Feb 23", spend: 180, saved: 12 },
+  { m: "Mar 23", spend: 200, saved: 14 },
+  { m: "Apr 23", spend: 195, saved: 18 },
+  { m: "May 23", spend: 220, saved: 22 },
+  { m: "Jun 23", spend: 240, saved: 26 },
+  { m: "Jul 23", spend: 265, saved: 32 },
+  { m: "Aug 23", spend: 250, saved: 28 },
+  { m: "Sep 23", spend: 280, saved: 35 },
+  { m: "Oct 23", spend: 290, saved: 40 },
+  { m: "Nov 23", spend: 310, saved: 45 },
+  { m: "Dec 23", spend: 300, saved: 48 },
+  { m: "Jan 24", spend: 320, saved: 50 },
+  { m: "Feb 24", spend: 280, saved: 22 },
+  { m: "Mar 24", spend: 310, saved: 34 },
+  { m: "Apr 24", spend: 295, saved: 28 },
+  { m: "May 24", spend: 360, saved: 42 },
+  { m: "Jun 24", spend: 340, saved: 46 },
+  { m: "Jul 24", spend: 405, saved: 58 },
+  { m: "Aug 24", spend: 380, saved: 55 },
+  { m: "Sep 24", spend: 445, saved: 72 },
+  { m: "Oct 24", spend: 470, saved: 88 },
+  { m: "Nov 24", spend: 510, saved: 96 },
+  { m: "Dec 24", spend: 495, saved: 102 },
+  { m: "Jan 25", spend: 542, saved: 118 },
 ];
 
 const categoryMix = [
@@ -68,6 +81,20 @@ const activity = [
 ];
 
 export function DashboardView({ onNavigate }: { onNavigate?: (k: "chat" | "contracts") => void }) {
+  const [timeRange, setTimeRange] = useState<"1M" | "3M" | "12M" | "All">("12M");
+
+  const getFilteredData = () => {
+    switch (timeRange) {
+      case "1M": return allSpendData.slice(-2);
+      case "3M": return allSpendData.slice(-3);
+      case "12M": return allSpendData.slice(-12);
+      case "All": return allSpendData;
+      default: return allSpendData.slice(-12);
+    }
+  };
+
+  const chartData = getFilteredData();
+
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
       <div className="flex justify-end gap-3 mb-2">
@@ -138,12 +165,13 @@ export function DashboardView({ onNavigate }: { onNavigate?: (k: "chat" | "contr
               <p className="text-xs text-muted-foreground">Month-over-month procurement spend & AI-driven savings</p>
             </div>
             <div className="flex gap-1 rounded-md border border-border/70 bg-card/60 p-0.5 text-[11px]">
-              {["1M", "3M", "12M", "All"].map((t, i) => (
+              {(["1M", "3M", "12M", "All"] as const).map((t) => (
                 <button
                   key={t}
+                  onClick={() => setTimeRange(t)}
                   className={cn(
                     "rounded px-2 py-1 transition-colors",
-                    i === 2 ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground",
+                    timeRange === t ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {t}
@@ -153,7 +181,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (k: "chat" | "contr
           </div>
           <div className="h-[260px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={spendData} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
+              <AreaChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
                 <defs>
                   <linearGradient id="spendGrad" x1="0" x2="0" y1="0" y2="1">
                     <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.55} />
