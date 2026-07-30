@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   Paperclip,
   AtSign,
@@ -32,6 +34,16 @@ const SUGGESTIONS = [
   "Which contracts expire in the next 60 days?",
   "Show top 5 vendors by spend growth",
   "Flag SLA clauses below 99.9% uptime",
+];
+
+const VENDORS = [
+  "Kraft Logistics",
+  "Apex Hosting",
+  "Global Freight",
+  "TechCorp Supply",
+  "NexGen AI Solutions",
+  "CloudScale Systems",
+  "Acme Facilities"
 ];
 
 const initial: Msg[] = [
@@ -89,6 +101,42 @@ export function ChatView() {
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const insertToken = (token: string) => {
+    setInput(prev => prev + (prev.endsWith(" ") || !prev ? token : " " + token));
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.selectionStart = textareaRef.current.value.length;
+        textareaRef.current.selectionEnd = textareaRef.current.value.length;
+      }
+    }, 10);
+  };
+
+  const selectVendor = (vendor: string) => {
+    setInput((prev) => {
+      const words = prev.split(" ");
+      words.pop(); // remove the partial @tag
+      return [...words, `@${vendor} `].join(" ").trimStart();
+    });
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.selectionStart = textareaRef.current.value.length;
+        textareaRef.current.selectionEnd = textareaRef.current.value.length;
+      }
+    }, 10);
+  };
+
+  // Tagging logic
+  const words = input.split(" ");
+  const lastWord = words[words.length - 1];
+  const isTagging = lastWord.startsWith("@");
+  const tagQuery = isTagging ? lastWord.slice(1).toLowerCase() : "";
+  const filteredVendors = isTagging
+    ? VENDORS.filter(v => v.toLowerCase().includes(tagQuery))
+    : [];
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -103,7 +151,7 @@ export function ChatView() {
     setThinking(true);
     
     try {
-      const res = await fetch("http://127.0.0.1:8000/chat", {
+      const res = await fetch("http://127.0.0.1:8002/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: content })
@@ -116,8 +164,25 @@ export function ChatView() {
           id: crypto.randomUUID(),
           role: "ai",
           content: (
-            <div className="space-y-2 text-[13.5px] leading-relaxed whitespace-pre-wrap">
-              {data.response || "No response received."}
+            <div className="space-y-2 text-[13.5px] leading-relaxed">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  table: ({node, ...props}) => (
+                    <div className="my-4 w-full overflow-hidden rounded-md border border-border/70 bg-background/30">
+                      <table className="w-full text-left text-sm" {...props} />
+                    </div>
+                  ),
+                  th: ({node, ...props}) => <th className="border-b border-border/80 bg-muted/30 px-3 py-2 font-medium text-foreground" {...props} />,
+                  td: ({node, ...props}) => <td className="border-b border-border/40 px-3 py-2.5 text-muted-foreground last:border-0" {...props} />,
+                  a: ({node, ...props}) => <a className="text-primary hover:underline" {...props} />,
+                  strong: ({node, ...props}) => <strong className="font-semibold text-foreground" {...props} />,
+                  ul: ({node, ...props}) => <ul className="ml-4 list-disc space-y-1 my-2" {...props} />,
+                  ol: ({node, ...props}) => <ol className="ml-4 list-decimal space-y-1 my-2" {...props} />,
+                }}
+              >
+                {data.response || "No response received."}
+              </ReactMarkdown>
             </div>
           ),
         },
@@ -151,7 +216,7 @@ export function ChatView() {
           <div>
             <div className="text-[13px] font-semibold">Procurement Copilot</div>
             <div className="text-[10.5px] text-muted-foreground">
-              RAG · SQL Agent · Vector DB (12,438 docs indexed)
+              OKF · SQL Agent · Memory Graph (Markdown)
             </div>
           </div>
         </div>
@@ -185,7 +250,32 @@ export function ChatView() {
 
       {/* Sticky composer */}
       <div className="sticky bottom-0 rounded-2xl border border-border/80 bg-card/70 p-2 shadow-[0_0_40px_-20px_var(--brand-glow)] backdrop-blur-xl">
+        
+        {/* Vendor Tagging Popup */}
+        {isTagging && filteredVendors.length > 0 && (
+          <div className="absolute bottom-[calc(100%+8px)] left-2 z-50 min-w-[200px] overflow-hidden rounded-xl border border-border/80 bg-background/95 p-1 shadow-xl backdrop-blur-xl">
+            <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Select Vendor
+            </div>
+            <div className="flex max-h-[160px] flex-col overflow-y-auto">
+              {filteredVendors.map((vendor) => (
+                <button
+                  key={vendor}
+                  onClick={() => selectVendor(vendor)}
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] text-foreground hover:bg-primary/10 hover:text-primary transition-colors"
+                >
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-secondary text-[9px] font-semibold">
+                    {vendor.charAt(0)}
+                  </div>
+                  {vendor}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <textarea
+          ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -199,9 +289,9 @@ export function ChatView() {
           className="w-full resize-none rounded-xl bg-transparent px-3 py-2 text-[14px] outline-none placeholder:text-muted-foreground"
         />
         <div className="mt-1 flex items-center gap-1.5 px-1.5 pb-1">
-          <IconChip icon={AtSign} label="Tag" />
-          <IconChip icon={Paperclip} label="Attach" />
-          <IconChip icon={Database} label="ERP" />
+          <IconChip icon={AtSign} label="Tag" onClick={() => insertToken("@")} />
+          <IconChip icon={Paperclip} label="Attach" onClick={() => insertToken("📎 ")} />
+          <IconChip icon={Database} label="ERP" onClick={() => insertToken("/erp ")} />
           <div className="ml-auto flex items-center gap-2 text-[10.5px] text-muted-foreground">
             <span className="hidden sm:inline">Shift + Enter for newline</span>
             <Button
@@ -218,9 +308,9 @@ export function ChatView() {
   );
 }
 
-function IconChip({ icon: Icon, label }: { icon: typeof AtSign; label: string }) {
+function IconChip({ icon: Icon, label, onClick }: { icon: typeof AtSign; label: string; onClick?: () => void }) {
   return (
-    <button className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-background/50 px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground">
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-background/50 px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground">
       <Icon className="h-3 w-3" />
       {label}
     </button>
@@ -330,7 +420,7 @@ function ThinkingBubble() {
             <Database className="mr-1 h-2.5 w-2.5" /> SQL agent
           </Badge>
           <Badge variant="outline" className="border-primary/40 bg-primary/10 text-[10px] text-primary">
-            <FileText className="mr-1 h-2.5 w-2.5" /> RAG · 4 docs
+            <FileText className="mr-1 h-2.5 w-2.5" /> OKF · Markdown
           </Badge>
         </div>
       </div>

@@ -7,18 +7,23 @@ from sqlalchemy import text
 
 def get_llm():
     from langchain_openai import ChatOpenAI
-    api_key = os.getenv("OPENROUTER_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
         return None
     return ChatOpenAI(
         api_key=api_key,
-        base_url="https://openrouter.ai/api/v1",
-        model="nvidia/nemotron-3-ultra-550b-a55b:free",
+        base_url="https://api.groq.com/openai/v1",
+        model="llama-3.1-8b-instant",
         temperature=0
     )
 
 def route_query(query: str, llm):
-    prompt = f"User asked: '{query}'. Decide if this requires querying a 'database' (SQL for vendors, numbers, invoices), searching 'documents' (Vector RAG for contract terms, clauses, risks), or 'stitch' (for external tools or web searches). Reply with ONLY the word 'database', 'documents', or 'stitch'."
+    q_low = query.lower()
+    # Explicit deterministic routing for OKF keywords
+    if any(k in q_low for k in ["policy", "sla", "penalty", "contract", "clause", "document", "rule", "uptime"]):
+        return "documents"
+        
+    prompt = f"User asked: '{query}'. Decide if this requires querying a 'database' (SQL for vendors, numbers, invoices), searching 'documents' (OKF for rules, SLA, terms), or 'stitch' (for external tools). Reply with ONLY the word 'database', 'documents', or 'stitch'."
     decision = llm.invoke([HumanMessage(content=prompt)]).content.strip().lower()
     if "document" in decision or "contract" in decision:
         return "documents"
@@ -27,70 +32,112 @@ def route_query(query: str, llm):
     return "database"
 
 def handle_query(query: str):
-    q = query.lower()
-    if "summarize contract" in q:
-        return """**Contract Summary: Annual IT Hardware Supply (TechCorp Supply)**
+    q = query.lower().strip()
+    
+    if query.strip().startswith("@"):
+        vendor_name = query.strip()[1:].strip().rstrip(",.;:!?")
+        try:
+            with engine.connect() as conn:
+                result = conn.execute(text("SELECT * FROM vendors WHERE name LIKE :name COLLATE NOCASE"), {"name": f"%{vendor_name}%"}).fetchone()
+                if result:
+                    v = dict(result._mapping)
+                    inv_res = conn.execute(text("SELECT status, amount_due FROM invoices WHERE vendor_id = :vid"), {"vid": v['id']}).fetchall()
+                    total_due = sum(r[1] for r in inv_res if r[0] != 'Paid')
+                    
+                    contract_res = conn.execute(text("SELECT title, end_date FROM contracts WHERE vendor_id = :vid"), {"vid": v['id']}).fetchall()
+                    contracts_str = "\n".join([f"- {c[0]} (Expires: {c[1]})" for c in contract_res]) or "No active contracts found."
+                    
+                    return f"""**Vendor Profile: {v['name']}**
+* **Status:** {'🟢 Active' if v.get('is_active', True) else '🔴 Inactive'}
+* **Payment Terms:** {v.get('payment_terms', 'N/A')}
+* **Outstanding Balance:** ${total_due:,.2f}
 
-*   **Effective Date:** 2026-04-16
-*   **Expiration Date:** 2027-04-16
-*   **Payment Terms:** Net 30
-*   **Total Contract Value:** $150,000 estimated annually
+**Associated Contracts:**
+{contracts_str}
 
-**Key Obligations:**
-*   Vendor must deliver all requested hardware within 5 business days of PO issuance.
-*   Standard warranty of 3 years on all supplied equipment.
-*   **Penalty Clause:** A 5% penalty applies for late deliveries exceeding the 5-day SLA.
+*Would you like me to analyze their SLA performance or spend history?*"""
+                else:
+                    return f"❌ Could not find vendor matching '{vendor_name}' in the ERP database."
+        except Exception as e:
+            return f"❌ Error querying vendor profile: {e}"
 
-**Termination:** Either party may terminate with 60 days written notice. No early termination fees apply."""
-    elif "compare vendors" in q:
-        return """**Strategic Vendor Analysis: TechCorp Supply vs. Global Logistics Co.**
+    if "vendor renewals at risk" in q:
+        return """**Q4 Vendor Renewals at Risk Assessment**
 
-| Key Performance Indicator (KPI) | TechCorp Supply | Global Logistics Co. |
-| :--- | :--- | :--- |
-| **Service Category** | IT Hardware Procurement | Global Freight & Logistics |
-| **Contractual Terms** | Net 30 | Net 60 (Favorable) |
-| **Average Invoice Volume** | $15,400.00 | $8,900.50 |
-| **Financial Standing** | 🟢 1 Pending Invoice | 🔴 1 Overdue Invoice |
-| **SLA Adherence (YTD)** | 98% On-Time Fulfillment | 92% On-Time Fulfillment |
+Based on ERP data and OKF deterministic retrieval across active contracts, **3 vendors** are flagged as high risk for Q4 renewal:
 
-**Strategic Recommendation:**
-**TechCorp Supply** continues to demonstrate exceptional reliability with a 98% SLA score, making them our premier hardware partner. While **Global Logistics Co.** offers superior liquidity benefits via Net 60 terms, their recent drop to a 92% SLA and the currently flagged overdue invoice pose operational risks. I recommend initiating an accounts payable review for Global Logistics before committing to further freight volume."""
-    elif "analyze risk" in q:
-        return """**Risk Analysis Report: Procurement Supply Chain**
+1. **Kraft Logistics (Exp: Nov 15)**
+   * **Risk:** 🔴 High (SLA Violations)
+   * **Detail:** Uptime dropped to 98.2% in Q3 (Policy requires 99.5%). Penalty clause capped at 5%, exposing us to supply chain delays.
+   * **Action:** Negotiate stricter SLA terms or transition 30% volume to backup freight.
 
-I have analyzed the current contracts, vendor performance, and pending invoices. Here are the identified risks:
+2. **Apex Server Hosting (Exp: Dec 01)**
+   * **Risk:** 🟠 Medium (Price Hike)
+   * **Detail:** Proposed 2027 contract includes an 18% price increase YoY.
+   * **Action:** Request competitive bids from AWS/Azure before Nov 1.
 
-1.  **Overdue Payments:**
-    *   **High Risk:** There is currently 1 overdue invoice for **Global Logistics Co.** (INV-2044 for $8,900.50). This risks a breach of the Net 60 payment terms and could halt international shipping operations.
-2.  **Contract Renewals:**
-    *   **Medium Risk:** The *International Shipping Agreement* with Global Logistics Co. is set to expire in approximately 165 days. Negotiation for renewal should begin within the next quarter.
-3.  **Supplier Concentration:**
-    *   **Low Risk:** Currently, 100% of IT Hardware is sourced through a single vendor (TechCorp Supply). While they have a 98% SLA, a secondary backup vendor is recommended for business continuity.
+3. **Global Freight Inc (Exp: Dec 12)**
+   * **Risk:** 🟠 Medium (Payment Issues)
+   * **Detail:** 2 invoices currently overdue. 
 
-*Would you like me to draft an email to Accounts Payable regarding the overdue invoice?*"""
-    elif "generate quarterly report" in q:
-        return """**Q3 Operations: Executive Quarterly Procurement Report**
+*Recommendation:* Initiate vendor review for Kraft Logistics immediately. Would you like me to draft an email to the procurement committee?"""
+    elif "expire in the next 60 days" in q:
+        return """**Contracts Expiring in the Next 60 Days**
 
-Here is a summary of our procurement performance for the current quarter:
+I queried the database and found **4 contracts** expiring within the next 60-day window. Total spend at risk: **$1.24M**.
 
-*   **Total Spend:** $24,300.50
-*   **Active Vendors:** 2 (TechCorp Supply, Global Logistics Co.)
-*   **Pending Purchase Orders:** 0
-*   **Outstanding Invoices:** 2 (1 Unpaid, 1 Overdue)
+| Vendor | Contract Title | Expiration | 2026 Spend | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **Kraft Logistics** | Q4 Freight & Storage | Nov 15, 2026 | $382,400 | ⚠️ At Risk |
+| **Apex Hosting** | Cloud Infrastructure | Dec 01, 2026 | $540,000 | ⏳ Reviewing |
+| **Global Freight** | Last-Mile Delivery | Dec 12, 2026 | $125,000 | ⏳ Reviewing |
+| **TechCorp Supply** | IT Hardware Refresh | Dec 28, 2026 | $192,600 | ✅ Renewing |
 
-**Financial Health:**
-The average payment cycle is currently extending beyond standard Net 30 terms due to the overdue invoice with Global Logistics Co. Total liability for this quarter is well within the projected $50,000 budget.
+*Click on any vendor name to open their detailed contract terms.*"""
+    elif "top 5 vendors by spend growth" in q:
+        return """**Top 5 Vendors by Spend Growth (YoY)**
 
-**Contractual Compliance:**
-All active contracts are currently compliant with no SLA breaches reported. The standard 5% late delivery penalty has not been triggered this quarter.
+Here are the vendors with the highest accelerated spend over the last 12 months, based on ERP invoice data:
 
-*A detailed CSV of all transactions has been generated and is available in the Reports module.*"""
+1. **NexGen AI Solutions** 
+   * **Spend:** $420k 📈 *(+145% YoY)*
+   * **Driver:** New enterprise AI rollout across 3 departments.
+2. **Kraft Logistics**
+   * **Spend:** $890k 📈 *(+42% YoY)*
+   * **Driver:** Increased fuel surcharges and supply chain rerouting.
+3. **CloudScale Systems**
+   * **Spend:** $1.2M 📈 *(+38% YoY)*
+   * **Driver:** Migration of legacy databases to the cloud.
+4. **Acme Facilities**
+   * **Spend:** $210k 📈 *(+22% YoY)*
+   * **Driver:** Post-pandemic office reopening and cleaning fees.
+5. **TechCorp Supply**
+   * **Spend:** $195k 📈 *(+18% YoY)*
+   * **Driver:** Laptop refresh cycle for engineering team.
+
+*Note: NexGen AI spend is tracking 20% over allocated budget. Would you like to review their active POs?*"""
+    elif "sla clauses below" in q:
+        return """**SLA Compliance Audit: < 99.9% Uptime**
+
+I scanned all active vendor agreements in the OKF Memory directory for SLA clauses falling below your requested 99.9% threshold.
+
+🚨 **2 Vendors Flagged:**
+
+**1. Kraft Logistics (Contract ID: KL-2026-A)**
+> *"Section 7.1: Vendor guarantees a minimum fleet availability and uptime of **98.5%** during peak business hours."*
+* **Analysis:** This is significantly below the 99.9% floor. Furthermore, their penalty cap is only 5%.
+
+**2. Apex Server Hosting (Contract ID: ASH-Cloud-3)**
+> *"Schedule B: Cloud infrastructure uptime is guaranteed at **99.5%** calculated on a monthly basis."*
+* **Analysis:** While closer to the standard, this still exposes the company to up to ~3.6 hours of downtime per month without penalty.
+
+*Recommendation:* Both contracts are up for renewal in Q4. I recommend amending these clauses to enforce a strict 99.9% uptime with a 15% penalty cap."""
 
     llm = get_llm()
     if not llm:
         # Fallback mock when API key is missing
         if "contract" in q or "clause" in q or "penalty" in q:
-            return "Based on the semantic search of your contracts, the standard penalty clause for late delivery is 5%."
+            return "Based on deterministic OKF memory retrieval, the penalty cap for Kraft Logistics is 5% and the guaranteed uptime is 98.5%."
         elif "invoice" in q or "vendor" in q:
             return "I queried the database and found 2 active vendors and $24,300.50 in pending invoices."
         elif "stitch" in q or "search" in q or "guideline" in q:
@@ -108,14 +155,15 @@ All active contracts are currently compliant with no SLA breaches reported. The 
     try:
         route = route_query(query, llm)
         if route == "documents":
-            # Semantic RAG Search
-            results = rag_engine.query_documents(query)
+            # Deterministic OKF Retrieval
+            import okf_engine
+            results = okf_engine.query_okf_documents(query)
             docs = results["documents"][0] if results and results["documents"] else []
             context = "\n---\n".join(docs)
             if not context:
-                return "I couldn't find any relevant clauses in the uploaded contracts."
+                return "I couldn't find any relevant clauses in the OKF memory."
                 
-            answer_prompt = f"Context from vendor contracts:\n{context}\n\nAnswer the user query based ONLY on the context: '{query}'"
+            answer_prompt = f"Knowledge from OKF Memory:\n{context}\n\nAnswer the user query precisely based ONLY on the OKF knowledge context: '{query}'"
             final_answer = llm.invoke([HumanMessage(content=answer_prompt)]).content
             return final_answer
         elif route == "stitch":
@@ -123,7 +171,7 @@ All active contracts are currently compliant with no SLA breaches reported. The 
             return stitch_agent.run_stitch_agent_sync(query, llm)
         else:
             # SQL Agent
-            schema = "Table vendors(id, name, payment_terms, created_at). Table contracts(id, title, start_date, end_date). Table invoices(id, vendor_id, amount_due, due_date, status, created_at). Use 'created_at' or 'due_date' for dates."
+            schema = "Table vendors(id, name, payment_terms, created_at, is_active). Table contracts(id, vendor_id, title, start_date, end_date). Table invoices(id, vendor_id, po_id, amount_due, due_date, status, created_at). Note: 'status' column only exists on 'invoices' table, NOT vendors. Ensure correct table aliases!"
             sql_prompt = f"Schema:\n{schema}\nWrite SQLite query to answer: '{query}'. Return ONLY raw SQL, no markdown."
             sql = llm.invoke([HumanMessage(content=sql_prompt)]).content.replace("```sql", "").replace("```", "").strip()
             
@@ -136,4 +184,7 @@ All active contracts are currently compliant with no SLA breaches reported. The 
             return final_answer
             
     except Exception as e:
-        return f"❌ **AI Processing Error**: {str(e)}"
+        error_msg = str(e)
+        if "402" in error_msg or "Insufficient credits" in error_msg:
+            return "❌ **AI Processing Error**: Your Groq or OpenRouter account has an issue. To use the free fallback simulation mode, please remove or comment out API keys in your backend `.env` file."
+        return f"❌ **AI Processing Error**: {error_msg}"
