@@ -140,12 +140,10 @@ function Sidebar({
       </button>
 
       {/* Workspace switcher */}
-      <div className="flex items-center gap-2 border-b border-sidebar-border px-3 py-3">
-        <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-primary to-[color-mix(in_oklab,var(--brand)_60%,white_10%)] text-primary-foreground shadow-[0_0_20px_-4px_var(--brand-glow)]">
-          <img src="/maersk-logo.png" alt="Maersk" className="h-5 w-5 object-contain brightness-0 invert" />
-        </div>
+      <div className="flex items-center gap-3 border-b border-sidebar-border px-4 py-4">
+        <img src="/maersk-logo.png" alt="Maersk Logo" className="h-8 w-auto object-contain" />
         {!collapsed && (
-          <button className="group flex min-w-0 flex-1 items-center justify-between rounded-md px-2 py-1.5 text-left hover:bg-sidebar-accent">
+          <button className="group flex min-w-0 flex-1 items-center justify-between rounded-md px-1 py-1 text-left hover:bg-sidebar-accent transition-colors">
             <div className="min-w-0">
               <div className="truncate text-[13px] font-semibold">Maersk</div>
               <div className="truncate text-[11px] text-muted-foreground">Procurement Workspace</div>
