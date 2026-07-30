@@ -353,10 +353,13 @@ function TopHeader({
             <DropdownMenuContent align="end" className="w-48 bg-card/95 backdrop-blur-md border-border/70">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator className="bg-border/70" />
-              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10">Profile</DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10">Preferences</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10" onClick={() => alert("Opening Profile...")}>Profile</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10" onClick={() => alert("Opening Preferences...")}>Preferences</DropdownMenuItem>
               <DropdownMenuSeparator className="bg-border/70" />
-              <DropdownMenuItem className="cursor-pointer text-[color:var(--danger)] focus:bg-[color:var(--danger)]/10 focus:text-[color:var(--danger)]">Log out</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer text-[color:var(--danger)] focus:bg-[color:var(--danger)]/10 focus:text-[color:var(--danger)]" onClick={() => {
+                alert("Logging out of Maersk Procurement Workspace...");
+                window.location.reload();
+              }}>Log out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
