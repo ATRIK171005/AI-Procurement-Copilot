@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import { Mail, Lock, ArrowRight } from "lucide-react";
@@ -146,9 +146,9 @@ export function LoginPage() {
           {/* Footer Link */}
           <p className="text-center text-sm text-muted-foreground mt-2">
             Don't have an account?{' '}
-            <a href="#" className="text-foreground font-medium hover:text-brand transition-colors">
+            <Link to="/signup" className="text-foreground font-medium hover:text-brand transition-colors">
               Sign up
-            </a>
+            </Link>
           </p>
         </div>
       </div>
