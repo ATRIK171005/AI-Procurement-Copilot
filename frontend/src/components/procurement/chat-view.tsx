@@ -94,44 +94,50 @@ export function ChatView() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, thinking]);
 
-  const send = (text?: string) => {
+  const send = async (text?: string) => {
     const content = (text ?? input).trim();
     if (!content) return;
     const uid = crypto.randomUUID();
     setMessages((m) => [...m, { id: uid, role: "user", content }]);
     setInput("");
     setThinking(true);
-    setTimeout(() => {
-      setThinking(false);
+    
+    try {
+      const res = await fetch("http://127.0.0.1:8000/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: content })
+      });
+      const data = await res.json();
+      
       setMessages((m) => [
         ...m,
         {
           id: crypto.randomUUID(),
           role: "ai",
-          tools: [
-            { label: "erp.contracts", kind: "sql" },
-            { label: "MSA_Northwind_2026.pdf", kind: "rag" },
-          ],
           content: (
-            <div className="space-y-2 text-[13.5px] leading-relaxed">
-              <p>
-                I pulled the relevant records from your ERP and cross-referenced the Northwind MSA.
-                Here's a synthesized answer:
-              </p>
-              <ul className="ml-4 list-disc space-y-1 text-[12.5px]">
-                <li>3 active contracts match this query, totaling $612K annualized.</li>
-                <li>Compliance score across matches averages 87 / 100.</li>
-                <li>Recommend re-negotiating §3.4 to include volume discounts.</li>
-              </ul>
+            <div className="space-y-2 text-[13.5px] leading-relaxed whitespace-pre-wrap">
+              {data.response || "No response received."}
             </div>
           ),
-          sources: [
-            { name: "MSA_Northwind_2026.pdf", type: "pdf" },
-            { name: "erp.contracts", type: "sql" },
-          ],
         },
       ]);
-    }, 1800);
+    } catch (err: any) {
+      setMessages((m) => [
+        ...m,
+        {
+          id: crypto.randomUUID(),
+          role: "ai",
+          content: (
+            <div className="space-y-2 text-[13.5px] leading-relaxed text-red-500">
+              Error connecting to AI agent: {err.message}
+            </div>
+          ),
+        },
+      ]);
+    } finally {
+      setThinking(false);
+    }
   };
 
   return (
