@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { useNavigate } from "@tanstack/react-router";
 import {
   LayoutDashboard,
   MessageSquare,
@@ -254,6 +255,7 @@ function TopHeader({
   setActive: (v: NavKey) => void;
 }) {
   const meta = TITLES[active];
+  const navigate = useNavigate();
   return (
     <header className="sticky top-0 z-20 border-b border-border/70 bg-background/75 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-10">
@@ -315,9 +317,9 @@ function TopHeader({
               <DropdownMenuContent align="end" className="w-64 bg-card/95 backdrop-blur-md border-border/70">
                 <DropdownMenuLabel>Notifications</DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-border/70" />
-                <DropdownMenuItem className="text-xs cursor-pointer focus:bg-primary/10">Contract X expiring in 12 days</DropdownMenuItem>
-                <DropdownMenuItem className="text-xs cursor-pointer focus:bg-primary/10">New vendor profile generated</DropdownMenuItem>
-                <DropdownMenuItem className="text-xs cursor-pointer focus:bg-primary/10">Compliance flag on Kraft SLA</DropdownMenuItem>
+                <DropdownMenuItem className="text-xs cursor-pointer focus:bg-primary/10" onClick={() => setActive("contracts")}>Contract X expiring in 12 days</DropdownMenuItem>
+                <DropdownMenuItem className="text-xs cursor-pointer focus:bg-primary/10" onClick={() => setActive("contracts")}>New vendor profile generated</DropdownMenuItem>
+                <DropdownMenuItem className="text-xs cursor-pointer focus:bg-primary/10" onClick={() => setActive("analytics")}>Compliance flag on Kraft SLA</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -336,10 +338,10 @@ function TopHeader({
             <DropdownMenuContent align="end" className="w-48 bg-card/95 backdrop-blur-md border-border/70">
               <DropdownMenuLabel>Settings</DropdownMenuLabel>
               <DropdownMenuSeparator className="bg-border/70" />
-              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10">General</DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10">Billing</DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10">Team Members</DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10">Security</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10" onClick={() => toast.info("General Settings")}>General</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10" onClick={() => toast.info("Billing Settings")}>Billing</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10" onClick={() => toast.info("Team Members")}>Team Members</DropdownMenuItem>
+              <DropdownMenuItem className="cursor-pointer focus:bg-primary/10" onClick={() => toast.info("Security Settings")}>Security</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -359,7 +361,7 @@ function TopHeader({
               <DropdownMenuSeparator className="bg-border/70" />
               <DropdownMenuItem className="cursor-pointer text-[color:var(--danger)] focus:bg-[color:var(--danger)]/10 focus:text-[color:var(--danger)]" onClick={() => {
                 toast("Logging out of Maersk Procurement Workspace...");
-                setTimeout(() => window.location.reload(), 800);
+                setTimeout(() => navigate({ to: "/" }), 800);
               }}>Log out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
