@@ -15,6 +15,24 @@ const rows = [
 ];
 
 export function ReportsView() {
+  const exportCSV = () => {
+    const headers = ["Vendor,Contract Expiry,Region,Spend (TTM),Compliance Score,Risk Level"];
+    const csvData = rows.map(r => `"${r.vendor}","${r.expiry}","${r.region}","${r.spend}",${r.score},${r.risk}`);
+    const blob = new Blob([[...headers, ...csvData].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", "risk_analysis_report.csv");
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const exportPDF = () => {
+    window.print();
+  };
+
   return (
     <div className="mx-auto max-w-[1500px] space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -31,10 +49,10 @@ export function ReportsView() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="h-9 gap-2 border-border/70 bg-card/60">
+          <Button onClick={exportCSV} variant="outline" className="h-9 gap-2 border-border/70 bg-card/60">
             <FileDown className="h-4 w-4" /> Export CSV
           </Button>
-          <Button className="h-9 gap-2 bg-gradient-to-r from-primary to-[var(--brand-glow)] text-primary-foreground shadow-[0_0_20px_-6px_var(--brand-glow)]">
+          <Button onClick={exportPDF} className="h-9 gap-2 bg-gradient-to-r from-primary to-[var(--brand-glow)] text-primary-foreground shadow-[0_0_20px_-6px_var(--brand-glow)]">
             <Download className="h-4 w-4" /> Export PDF
           </Button>
         </div>
