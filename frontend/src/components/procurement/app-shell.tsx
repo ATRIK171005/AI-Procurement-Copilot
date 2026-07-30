@@ -50,6 +50,7 @@ export function ProcurementApp() {
   const [active, setActive] = useState<NavKey>("dashboard");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState("");
 
   useEffect(() => {
     setMobileOpen(false);
@@ -60,7 +61,7 @@ export function ProcurementApp() {
       case "chat":
         return <ChatView />;
       case "contracts":
-        return <ContractsView />;
+        return <ContractsView searchQuery={globalSearch} setSearchQuery={setGlobalSearch} />;
       case "analytics":
         return <AnalyticsView />;
       case "reports":
@@ -68,7 +69,7 @@ export function ProcurementApp() {
       default:
         return <DashboardView onNavigate={setActive} />;
     }
-  }, [active]);
+  }, [active, globalSearch]);
 
   return (
     <div className="dark ambient-grid min-h-screen text-foreground">
@@ -88,11 +89,16 @@ export function ProcurementApp() {
           onCloseMobile={() => setMobileOpen(false)}
         />
         <div className="flex min-w-0 flex-1 flex-col">
-          <TopHeader active={active} onOpenMobile={() => setMobileOpen(true)} />
+          <TopHeader 
+            active={active} 
+            onOpenMobile={() => setMobileOpen(true)}
+            globalSearch={globalSearch}
+            setGlobalSearch={setGlobalSearch}
+            setActive={setActive}
+          />
           <main className="min-w-0 flex-1 overflow-x-hidden px-4 pb-12 pt-6 sm:px-6 lg:px-10">
             <div key={active} className="fade-rise">{view}</div>
           </main>
-
         </div>
       </div>
     </div>
@@ -233,7 +239,19 @@ const TITLES: Record<NavKey, { title: string; sub: string }> = {
   reports: { title: "Reports", sub: "Automated risk & compliance reporting" },
 };
 
-function TopHeader({ active, onOpenMobile }: { active: NavKey; onOpenMobile: () => void }) {
+function TopHeader({ 
+  active, 
+  onOpenMobile,
+  globalSearch,
+  setGlobalSearch,
+  setActive
+}: { 
+  active: NavKey; 
+  onOpenMobile: () => void;
+  globalSearch: string;
+  setGlobalSearch: (v: string) => void;
+  setActive: (v: NavKey) => void;
+}) {
   const meta = TITLES[active];
   return (
     <header className="sticky top-0 z-20 border-b border-border/70 bg-background/75 backdrop-blur-xl">
@@ -258,10 +276,12 @@ function TopHeader({ active, onOpenMobile }: { active: NavKey; onOpenMobile: () 
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search contracts, vendors, PO#..."
+              value={globalSearch}
+              onChange={(e) => setGlobalSearch(e.target.value)}
               className="h-9 w-[300px] rounded-lg border-border/70 bg-card/60 pl-9 pr-16 text-[13px] placeholder:text-muted-foreground/70 focus-visible:ring-primary/40"
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
-                  alert(`Searching for: ${e.currentTarget.value}`);
+                  setActive("contracts");
                 }
               }}
             />
@@ -274,7 +294,7 @@ function TopHeader({ active, onOpenMobile }: { active: NavKey; onOpenMobile: () 
             size="icon"
             aria-label="Search"
             className="h-9 w-9 text-muted-foreground hover:text-foreground xl:hidden"
-            onClick={() => alert("Search clicked on mobile")}
+            onClick={() => setActive("contracts")}
           >
             <Search className="h-4 w-4" />
           </Button>
