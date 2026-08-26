@@ -7,13 +7,18 @@ from sqlalchemy import text
 
 def get_llm():
     from langchain_openai import ChatOpenAI
-    api_key = os.getenv("GROQ_API_KEY")
-    if not api_key:
-        return None
+    import urllib.request
+    
+    # Check if Ollama is actually running
+    try:
+        urllib.request.urlopen("http://127.0.0.1:11434/", timeout=1)
+    except Exception:
+        return None # Gracefully fallback to Simulation Mode
+        
     return ChatOpenAI(
-        api_key=api_key,
-        base_url="https://api.groq.com/openai/v1",
-        model="llama-3.1-8b-instant",
+        api_key="ollama",
+        base_url="http://127.0.0.1:11434/v1",
+        model="llama3.1",
         temperature=0
     )
 
@@ -152,5 +157,7 @@ I scanned all active vendor agreements in the vector database for SLA clauses fa
     except Exception as e:
         error_msg = str(e)
         if "402" in error_msg or "Insufficient credits" in error_msg:
-            return "❌ **AI Processing Error**: Your Groq or OpenRouter account has an issue. To use the free fallback simulation mode, please remove or comment out API keys in your backend `.env` file."
+            return "❌ **AI Processing Error**: Your Groq or OpenRouter account has an issue."
+        if "Connection" in error_msg or "ConnectError" in error_msg:
+            return "❌ **AI Processing Error**: Could not connect to local Ollama. Please make sure the Ollama app is running in the background and you have pulled the model (`ollama run llama3.1`)."
         return f"❌ **AI Processing Error**: {error_msg}"

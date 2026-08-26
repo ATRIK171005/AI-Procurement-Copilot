@@ -188,7 +188,7 @@ export function ChatView() {
       </div>
 
       {/* Suggestions (only if short) */}
-      {messages.length <= 2 && (
+      {true && (
         <div className="mb-2 flex flex-wrap gap-2">
           {SUGGESTIONS.map((s) => (
             <button
@@ -219,8 +219,8 @@ export function ChatView() {
         />
         <div className="mt-1 flex items-center gap-1.5 px-1.5 pb-1">
           <IconChip icon={AtSign} label="Tag" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "@" : " @"))} />
-          <IconChip icon={Paperclip} label="Attach" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "📎 " : " 📎 "))} />
-          <IconChip icon={Database} label="ERP" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "/erp " : " /erp "))} />
+          <IconChip icon={Paperclip} label="Attach" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[📄 Attached Document] " : " [📄 Attached Document] "))} />
+          <IconChip icon={Database} label="ERP" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[🔌 SAP ERP Connection] " : " [🔌 SAP ERP Connection] "))} />
           <div className="ml-auto flex items-center gap-2 text-[10.5px] text-muted-foreground">
             <span className="hidden sm:inline">Shift + Enter for newline</span>
             <Button

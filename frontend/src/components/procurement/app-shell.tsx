@@ -353,7 +353,7 @@ function TopHeader({
             <DropdownMenuTrigger asChild>
               <Avatar className="h-9 w-9 border border-border/70 cursor-pointer hover:opacity-80 transition-opacity">
                 <AvatarFallback className="bg-gradient-to-br from-primary/30 to-[var(--brand-glow)]/30 text-[12px] font-semibold">
-                  MK
+                  AS
                 </AvatarFallback>
               </Avatar>
             </DropdownMenuTrigger>
