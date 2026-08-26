@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 type Source = { name: string; type: "pdf" | "sql" };
@@ -218,9 +219,38 @@ export function ChatView() {
           className="w-full resize-none rounded-xl bg-transparent px-3 py-2 text-[14px] outline-none placeholder:text-muted-foreground"
         />
         <div className="mt-1 flex items-center gap-1.5 px-1.5 pb-1">
-          <IconChip icon={AtSign} label="Tag" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "@" : " @"))} />
-          <IconChip icon={Paperclip} label="Attach" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[📄 Attached Document] " : " [📄 Attached Document] "))} />
-          <IconChip icon={Database} label="ERP" onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[🔌 SAP ERP Connection] " : " [🔌 SAP ERP Connection] "))} />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div><IconChip icon={AtSign} label="Tag" /></div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-48">
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[👤 @Kraft_Logistics] " : " [👤 @Kraft_Logistics] "))}>Kraft Logistics</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[👤 @Apex_Hosting] " : " [👤 @Apex_Hosting] "))}>Apex Server Hosting</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[👤 @Global_Freight] " : " [👤 @Global_Freight] "))}>Global Freight Inc</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div><IconChip icon={Paperclip} label="Attach" /></div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[📄 MSA_Northwind_2026.pdf] " : " [📄 MSA_Northwind_2026.pdf] "))}>MSA_Northwind_2026.pdf</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[📄 SLA_Apex_Cloud.pdf] " : " [📄 SLA_Apex_Cloud.pdf] "))}>SLA_Apex_Cloud.pdf</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[📄 NDA_Global_Freight.pdf] " : " [📄 NDA_Global_Freight.pdf] "))}>NDA_Global_Freight.pdf</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div><IconChip icon={Database} label="ERP" /></div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[🔌 PO_Invoices_Q4] " : " [🔌 PO_Invoices_Q4] "))}>PO_Invoices_Q4</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[🔌 Vendor_Risk_Metrics] " : " [🔌 Vendor_Risk_Metrics] "))}>Vendor_Risk_Metrics</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setInput(prev => prev + (prev.endsWith(" ") || !prev ? "[🔌 Supply_Chain_Routes] " : " [🔌 Supply_Chain_Routes] "))}>Supply_Chain_Routes</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <div className="ml-auto flex items-center gap-2 text-[10.5px] text-muted-foreground">
             <span className="hidden sm:inline">Shift + Enter for newline</span>
             <Button
