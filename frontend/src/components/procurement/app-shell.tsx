@@ -17,6 +17,7 @@ import {
   Bell,
   Menu,
   X,
+  Zap,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -38,7 +39,7 @@ import { ContractsView } from "@/components/procurement/contracts-view";
 import { AnalyticsView } from "@/components/procurement/analytics-view";
 import { ReportsView } from "@/components/procurement/reports-view";
 
-type NavKey = "dashboard" | "chat" | "contracts" | "analytics" | "reports";
+type NavKey = "dashboard" | "chat" | "contracts" | "analytics" | "reports" | "upgrade";
 
 const NAV: { key: NavKey; label: string; icon: typeof LayoutDashboard; badge?: string }[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -68,6 +69,8 @@ export function ProcurementApp() {
         return <AnalyticsView />;
       case "reports":
         return <ReportsView />;
+      case "upgrade":
+        return <UpgradeView />;
       default:
         return <DashboardView onNavigate={setActive} />;
     }
@@ -215,7 +218,7 @@ function Sidebar({
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div className="h-full w-[72%] bg-gradient-to-r from-primary to-[var(--brand-glow)]" />
             </div>
-            <Button size="sm" className="mt-3 h-7 w-full text-[11px]">
+            <Button onClick={() => onSelect('upgrade')} size="sm" className="mt-3 h-7 w-full text-[11px]">
               Upgrade plan
             </Button>
           </div>
@@ -239,6 +242,7 @@ const TITLES: Record<NavKey, { title: string; sub: string }> = {
   contracts: { title: "Vendor Contracts", sub: "All uploaded agreements & AI risk analysis" },
   analytics: { title: "Spend Analytics", sub: "Category, vendor, and cycle-time insights" },
   reports: { title: "Reports", sub: "Automated risk & compliance reporting" },
+  upgrade: { title: "Upgrade Plan", sub: "Choose the right tier for your team" },
 };
 
 function TopHeader({ 
@@ -368,5 +372,92 @@ function TopHeader({
         </div>
       </div>
     </header>
+  );
+}
+
+function UpgradeView() {
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12">
+      <div className="mb-14 text-center">
+        <Badge variant="outline" className="mb-6 border-primary/30 bg-primary/10 px-4 py-1 text-primary">
+          <Zap className="mr-2 h-4 w-4" /> Pricing Plans
+        </Badge>
+        <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl">Supercharge your Procurement</h1>
+        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+          Unlock unlimited AI processing, advanced legal analytics, and seamless ERP integrations.
+        </p>
+      </div>
+      
+      <div className="grid gap-6 md:grid-cols-3">
+        {/* Starter Plan */}
+        <div className="bento-card relative rounded-2xl border border-border/60 bg-card/40 p-8 flex flex-col shadow-sm transition-all hover:border-border/80 hover:shadow-md">
+          <h3 className="text-2xl font-bold">Starter</h3>
+          <p className="mt-2 text-sm text-muted-foreground min-h-[40px]">Perfect for evaluating the AI capabilities.</p>
+          <div className="mt-6 flex items-baseline gap-1">
+            <span className="text-5xl font-extrabold">$0</span>
+            <span className="text-sm font-semibold text-muted-foreground">/mo</span>
+          </div>
+          <ul className="mt-8 space-y-4 flex-1">
+            {['50 contract uploads/mo', 'Basic RAG querying', 'Standard AI risk scoring', 'Community support'].map(feature => (
+              <li key={feature} className="flex items-start gap-3">
+                <Sparkles className="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground/60" />
+                <span className="text-sm text-muted-foreground">{feature}</span>
+              </li>
+            ))}
+          </ul>
+          <Button variant="outline" className="mt-10 w-full font-medium border-border/60" disabled>
+            Current Plan
+          </Button>
+        </div>
+        
+        {/* Pro Plan */}
+        <div className="bento-card relative rounded-2xl border-2 border-primary bg-card/80 p-8 flex flex-col shadow-xl shadow-primary/10 transition-all scale-105 z-10">
+          <div className="absolute -top-3 left-0 right-0 mx-auto w-fit rounded-full bg-gradient-to-r from-primary to-[var(--brand-glow)] px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
+            Most Popular
+          </div>
+          <h3 className="text-2xl font-bold">Professional</h3>
+          <p className="mt-2 text-sm text-muted-foreground min-h-[40px]">For dedicated procurement teams.</p>
+          <div className="mt-6 flex items-baseline gap-1">
+            <span className="text-5xl font-extrabold">$149</span>
+            <span className="text-sm font-semibold text-muted-foreground">/user/mo</span>
+          </div>
+          <ul className="mt-8 space-y-4 flex-1">
+            {['Unlimited contract uploads', 'Advanced legal clause extraction', 'Custom vendor risk models', 'Slack & Teams integration', 'Priority email support'].map(feature => (
+              <li key={feature} className="flex items-start gap-3">
+                <div className="rounded-full bg-primary/20 p-1 shrink-0">
+                  <Sparkles className="h-3 w-3 text-primary" />
+                </div>
+                <span className="text-sm font-medium">{feature}</span>
+              </li>
+            ))}
+          </ul>
+          <Button className="mt-10 w-full bg-gradient-to-r from-primary to-[var(--brand-glow)] font-bold text-primary-foreground shadow-[0_0_20px_-6px_var(--brand-glow)] hover:opacity-90">
+            Upgrade to Pro
+          </Button>
+        </div>
+
+        {/* Enterprise Plan */}
+        <div className="bento-card relative rounded-2xl border border-border/60 bg-card/40 p-8 flex flex-col shadow-sm transition-all hover:border-border/80 hover:shadow-md">
+          <h3 className="text-2xl font-bold">Enterprise</h3>
+          <p className="mt-2 text-sm text-muted-foreground min-h-[40px]">Custom models and on-premise deployment.</p>
+          <div className="mt-6 flex items-baseline gap-1">
+            <span className="text-5xl font-extrabold">Custom</span>
+          </div>
+          <ul className="mt-8 space-y-4 flex-1">
+            {['Fine-tuned open-source LLMs', 'SAP & Oracle ERP integration', 'On-premise / VPC deployment', 'Dedicated account manager', 'SLA & 24/7 phone support'].map(feature => (
+              <li key={feature} className="flex items-start gap-3">
+                <div className="rounded-full bg-border p-1 shrink-0">
+                  <Zap className="h-3 w-3 text-foreground" />
+                </div>
+                <span className="text-sm text-foreground">{feature}</span>
+              </li>
+            ))}
+          </ul>
+          <Button variant="outline" className="mt-10 w-full font-medium hover:bg-muted">
+            Contact Sales
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

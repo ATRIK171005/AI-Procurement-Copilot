@@ -1,8 +1,9 @@
 import { FileText, Upload, Search, Filter } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuCheckboxItem } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
 const contracts = [
@@ -22,10 +23,44 @@ export function ContractsView({
   searchQuery?: string;
   setSearchQuery?: (val: string) => void;
 }) {
-  const filteredContracts = contracts.filter((c) =>
-    c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.vendor.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const [riskFilter, setRiskFilter] = useState<'all' | 'high' | 'med' | 'low'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'MSA' | 'SLA' | 'NDA' | 'SOW'>('all');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    const file = e.target.files[0];
+    
+    setIsUploading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    
+    try {
+      const res = await fetch("http://127.0.0.1:8000/documents/upload?vendor_id=1", {
+        method: "POST",
+        body: formData,
+      });
+      if (res.ok) {
+        alert("Contract uploaded & analyzed successfully!");
+      } else {
+        alert("Upload failed.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error connecting to backend.");
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const filteredContracts = contracts.filter((c) => {
+    const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase()) || c.vendor.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesRisk = riskFilter === 'all' || c.risk === riskFilter;
+    const matchesType = typeFilter === 'all' || c.type === typeFilter;
+    return matchesSearch && matchesRisk && matchesType;
+  });
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-4">
@@ -39,11 +74,36 @@ export function ContractsView({
             className="h-10 rounded-lg border-border/70 bg-card/60 pl-9" 
           />
         </div>
-        <Button variant="outline" className="h-10 gap-2 border-border/70 bg-card/60">
-          <Filter className="h-4 w-4" /> Filters
-        </Button>
-        <Button className="h-10 gap-2 bg-gradient-to-r from-primary to-[var(--brand-glow)] text-primary-foreground shadow-[0_0_20px_-6px_var(--brand-glow)]">
-          <Upload className="h-4 w-4" /> Upload Contract
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="h-10 gap-2 border-border/70 bg-card/60">
+              <Filter className="h-4 w-4" /> Filters {(riskFilter !== 'all' || typeFilter !== 'all') && <Badge className="ml-1 h-5 w-5 rounded-full p-0 flex items-center justify-center bg-primary text-primary-foreground border-none">!</Badge>}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuLabel>Filter by Risk</DropdownMenuLabel>
+            <DropdownMenuCheckboxItem checked={riskFilter === 'all'} onCheckedChange={() => setRiskFilter('all')}>All Risks</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={riskFilter === 'high'} onCheckedChange={() => setRiskFilter('high')}>High Risk</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={riskFilter === 'med'} onCheckedChange={() => setRiskFilter('med')}>Medium Risk</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={riskFilter === 'low'} onCheckedChange={() => setRiskFilter('low')}>Low Risk</DropdownMenuCheckboxItem>
+            
+            <DropdownMenuSeparator />
+            
+            <DropdownMenuLabel>Filter by Type</DropdownMenuLabel>
+            <DropdownMenuCheckboxItem checked={typeFilter === 'all'} onCheckedChange={() => setTypeFilter('all')}>All Types</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={typeFilter === 'MSA'} onCheckedChange={() => setTypeFilter('MSA')}>MSA</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={typeFilter === 'SLA'} onCheckedChange={() => setTypeFilter('SLA')}>SLA</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={typeFilter === 'NDA'} onCheckedChange={() => setTypeFilter('NDA')}>NDA</DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem checked={typeFilter === 'SOW'} onCheckedChange={() => setTypeFilter('SOW')}>SOW</DropdownMenuCheckboxItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <input type="file" className="hidden" ref={fileInputRef} onChange={handleUpload} accept=".pdf,.doc,.docx" />
+        <Button 
+          onClick={() => fileInputRef.current?.click()}
+          disabled={isUploading}
+          className="h-10 gap-2 bg-gradient-to-r from-primary to-[var(--brand-glow)] text-primary-foreground shadow-[0_0_20px_-6px_var(--brand-glow)]"
+        >
+          <Upload className="h-4 w-4" /> {isUploading ? "Uploading..." : "Upload Contract"}
         </Button>
       </div>
 
