@@ -41,9 +41,10 @@ def read_root():
 def health_check():
     return {"status": "ok"}
 
+import multi_agent
+
 @app.post("/chat")
 def chat_endpoint(request: ChatRequest):
-    import multi_agent
     response_text = multi_agent.handle_query(request.query)
     return {"response": response_text}
 
